@@ -1,0 +1,48 @@
+{
+  "scope": "asset references only, no redistributed weights",
+  "selected_segmentation": {
+    "roi": {
+      "archive": "regional_results\\segmentation_roi_v4\\FractureIQ_seg_roi_v4\\segmentation-roi-v4-checkpoints.zip",
+      "member": "best.pt",
+      "sha256": "9b6bcd09536b4353a231cde2a8a15ce6756ebe5650d31f8be5aa035ef25fec26",
+      "epoch_zero_based": 14
+    },
+    "proposal_detector": {
+      "archive": "regional_results\\segmentation_roi_v4\\FractureIQ_seg_roi_v4\\segmentation-roi-v4-checkpoints.zip",
+      "member": "proposal_detector.pt",
+      "sha256": "bbe032db35a3f6a71e451e3276c251013efec6505773440a5e1710a230feb312",
+      "epoch_zero_based": 11
+    },
+    "global": {
+      "archive": "regional_results\\segmentation\\FractureIQ_seg_dev\\segmentation-development-checkpoints.zip",
+      "member": "best.pt",
+      "sha256": "5f740d9dff49dc9b8aa70d6fcc82414561b5dccab7404ee21276e2806fe16469",
+      "epoch_zero_based": 16
+    },
+    "tile": {
+      "archive": "regional_results\\segmentation_tiles\\FractureIQ_seg_tiles\\segmentation-tiles-development-checkpoints.zip",
+      "member": "best.pt",
+      "sha256": "92df4bc391ddedc2db3b5d1663f5da10e02f513a225ec1577a68889d643d60e9",
+      "epoch_zero_based": 10
+    }
+  },
+  "wrist_checkpoint_archive": "results_v2/FractureIQ/fractureiq-checkpoints.zip",
+  "wrist_joint_member": "joint/last.pt",
+  "wrist_joint_sha256": "2b7ec8ca130eb6b9e582bafd1619a3076936f6717cdfac8c6d6298b134450274",
+  "reduced_mit_b0": {
+    "seed": 42,
+    "step": 2176,
+    "development_dice": 0.5592619168261687,
+    "checkpoint": "regional_results\\segmentation_reduced_mit_b0\\seed_42\\best.pt",
+    "sha256": "0e9448903d7ecbacad4d5f07649fa9a1736ae82cc97c0f0b6224ccf871f6696f",
+    "threshold": 0.5,
+    "publisher_test_evaluated": false
+  },
+  "flexray": {
+    "repository": "VictorButoi/flexray",
+    "revision": "6b63ddf09cfdff99aea494e3738cf243a4e22cdb",
+    "license": "CC-BY-NC-4.0",
+    "research_only": true,
+    "anatomical_accuracy_unverified": true
+  }
+}

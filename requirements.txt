@@ -1,0 +1,12 @@
+# Core training/data environment. Install the appropriate PyTorch CUDA build separately.
+torch>=2.8,<3
+transformers>=4.45,<5
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+Pillow>=10
+opencv-python-headless>=4.10
+pydicom>=3
+huggingface-hub>=0.30
+safetensors>=0.4
+onnxruntime>=1.20

@@ -1,0 +1,343 @@
+{
+  "format": 1,
+  "status": "local_inference_package",
+  "clinical_release": false,
+  "redistribution_review": "NVIDIA upstream redistribution conditions documented and complete license included; non-commercial research/evaluation only; raw data and external weights excluded; dataset terms remain source-specific.",
+  "models": {
+    "wrist_joint": {
+      "file": "models/final/wrist_joint.safetensors",
+      "sha256": "aac8b371530b25b7839fb78fd6de12d712d3b5806f7af42c0083db6e3e4538da",
+      "bytes": 15636672,
+      "source_archive": "results_v2/FractureIQ/fractureiq-checkpoints.zip",
+      "source_member": "joint/last.pt",
+      "source_checkpoint_sha256": "2b7ec8ca130eb6b9e582bafd1619a3076936f6717cdfac8c6d6298b134450274",
+      "epoch": 8,
+      "tensor_count": 255,
+      "state_dict_exact_match": true,
+      "size": 512,
+      "scope": null,
+      "metadata": {
+        "variant": "legacy",
+        "classification_threshold": 0.8802083134651184,
+        "task": "pediatric wrist classification and detection",
+        "qualification": "patient-separated holdout"
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "v4_roi": {
+      "file": "models/final/v4_roi.safetensors",
+      "sha256": "3d95ef8af28f06e438360fbaedc512c87463fd6ea30331fbe79518ad1a0122bb",
+      "bytes": 13752188,
+      "source_archive": "regional_results/segmentation_roi_v4/FractureIQ_seg_roi_v4/segmentation-roi-v4-checkpoints.zip",
+      "source_member": "best.pt",
+      "source_checkpoint_sha256": "9b6bcd09536b4353a231cde2a8a15ce6756ebe5650d31f8be5aa035ef25fec26",
+      "epoch": 15,
+      "tensor_count": 232,
+      "state_dict_exact_match": true,
+      "size": 512,
+      "scope": "mixed anatomy development; predicted proposals only at validation; no clinical claim",
+      "metadata": {
+        "task": "V4 mixed-anatomy research segmentation",
+        "qualification": "comparative selection; no independent confirmation"
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "v4_proposal_detector": {
+      "file": "models/final/v4_proposal_detector.safetensors",
+      "sha256": "cebfed00792d0cc7d9ca8af1f41a1d8b7fe5515ae0b6a729a6f6c3d9c01c8df2",
+      "bytes": 15636672,
+      "source_archive": "regional_results/segmentation_roi_v4/FractureIQ_seg_roi_v4/segmentation-roi-v4-checkpoints.zip",
+      "source_member": "proposal_detector.pt",
+      "source_checkpoint_sha256": "bbe032db35a3f6a71e451e3276c251013efec6505773440a5e1710a230feb312",
+      "epoch": 12,
+      "tensor_count": 255,
+      "state_dict_exact_match": true,
+      "size": 512,
+      "scope": "FracAtlas mask-derived proposal detector development",
+      "metadata": {
+        "task": "V4 mixed-anatomy research segmentation",
+        "qualification": "comparative selection; no independent confirmation"
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "v4_global": {
+      "file": "models/final/v4_global.safetensors",
+      "sha256": "6172f97a42dc6e75e70041e1c1cffc7ab429703872010fc95c4edd2c1e0294b0",
+      "bytes": 15636672,
+      "source_archive": "regional_results/segmentation/FractureIQ_seg_dev/segmentation-development-checkpoints.zip",
+      "source_member": "best.pt",
+      "source_checkpoint_sha256": "5f740d9dff49dc9b8aa70d6fcc82414561b5dccab7404ee21276e2806fe16469",
+      "epoch": 17,
+      "tensor_count": 255,
+      "state_dict_exact_match": true,
+      "size": 512,
+      "scope": "mixed anatomy positive-only segmentation development; other heads unqualified after fine-tuning",
+      "metadata": {
+        "task": "V4 mixed-anatomy research segmentation",
+        "qualification": "comparative selection; no independent confirmation"
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "v4_tile": {
+      "file": "models/final/v4_tile.safetensors",
+      "sha256": "ff947b52c425f260ac78915418b9cb8613b2574f73c36362bd49aec779520611",
+      "bytes": 15636672,
+      "source_archive": "regional_results/segmentation_tiles/FractureIQ_seg_tiles/segmentation-tiles-development-checkpoints.zip",
+      "source_member": "best.pt",
+      "source_checkpoint_sha256": "92df4bc391ddedc2db3b5d1663f5da10e02f513a225ec1577a68889d643d60e9",
+      "epoch": 11,
+      "tensor_count": 255,
+      "state_dict_exact_match": true,
+      "size": 768,
+      "scope": "mixed-anatomy development only; full-image tiled evaluation without oracle crops; V2 global companion required",
+      "metadata": {
+        "task": "V4 mixed-anatomy research segmentation",
+        "qualification": "comparative selection; no independent confirmation"
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "elbow_detector": {
+      "file": "models/final/elbow_detector.safetensors",
+      "sha256": "7eb9309e6c84012b6d1e6246be565e739830ce154b70df84bde4fff48db21d02",
+      "bytes": 15636672,
+      "source_archive": "regional_results/elbow/FractureIQ_elbow_dev/elbow-development-checkpoints.zip",
+      "source_member": "best.pt",
+      "source_checkpoint_sha256": "3363d5239e8fbf3f46c58cb567a70fc48b05ea3408b69f49e6ba40d8a1f65ac6",
+      "epoch": 10,
+      "tensor_count": 255,
+      "state_dict_exact_match": true,
+      "size": 512,
+      "scope": "elbow development only; patient separation unverified",
+      "metadata": {
+        "variant": "legacy",
+        "task": "elbow fracture detection",
+        "qualification": "development only"
+      },
+      "selected_development_metrics": {
+        "epoch": 10,
+        "val_loss": 0.9320336495126996,
+        "ap50": 0.7749837889261932,
+        "map50_95": 0.27531281618386216,
+        "precision": 0.8179347826086957,
+        "recall": 0.8246575342465754,
+        "n": 362
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "forearm_subtype": {
+      "file": "models/final/forearm_subtype.safetensors",
+      "sha256": "f8ea53d30b5f206e124a59eabae7b75b5d25363221826f6d7bd7a103e746fd8d",
+      "bytes": 13568324,
+      "source_archive": "regional_results/forearm/FractureIQ_forearm_subtype_dev/forearm-subtype-development-checkpoints.zip",
+      "source_member": "best.pt",
+      "source_checkpoint_sha256": "559cb69e7d1155724ae3f0db07e48f31b7b80825916491201572344206576e3a",
+      "epoch": 9,
+      "tensor_count": 198,
+      "state_dict_exact_match": true,
+      "size": 384,
+      "scope": "forearm fracture subtype only; all images fracture positive",
+      "metadata": {
+        "classes": [
+          "proximal",
+          "midshaft",
+          "distal"
+        ],
+        "required_views": 2,
+        "task": "confirmed-positive fracture subtype",
+        "qualification": "development only"
+      },
+      "selected_development_metrics": {
+        "epoch": 9,
+        "accuracy": 0.91688654353562,
+        "balanced_accuracy": 0.8564079432216114,
+        "macro_f1": 0.8787474842520715,
+        "n": 758
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "elbow_binary": {
+      "file": "models/final/elbow_binary.safetensors",
+      "sha256": "3a0322c8fc61b6228491fc2b6821155e81ff96c0a2272c519639154428a38d91",
+      "bytes": 13300724,
+      "source_archive": "regional_results/ortho_binary/FractureIQ_ortho_binary_dev/elbow-binary-development-checkpoints.zip",
+      "source_member": "best.pt",
+      "source_checkpoint_sha256": "e56847298ef84dcb194bcac254a2d19c2271d05daad2e7a428715dccba6ae440",
+      "epoch": 7,
+      "tensor_count": 194,
+      "state_dict_exact_match": true,
+      "size": 512,
+      "scope": "development only, patient IDs missing; image-only",
+      "metadata": {
+        "classification_threshold": 0.5,
+        "task": "elbow binary classification",
+        "qualification": "development only, patient IDs unavailable"
+      },
+      "selected_development_metrics": {
+        "group": "elbow",
+        "epoch": 7,
+        "auroc": 0.8679549114331723,
+        "accuracy": 0.82,
+        "sensitivity": 0.7777777777777778,
+        "specificity": 0.8695652173913043,
+        "balanced_accuracy": 0.8236714975845411,
+        "f1": 0.8235294117647058,
+        "n": 50,
+        "threshold": 0.5
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    },
+    "radius_ulna_binary": {
+      "file": "models/final/radius_ulna_binary.safetensors",
+      "sha256": "24f5fd9838efb0b18667c40559ace57d5a8b6813ccf694211b6edcf98c9ce9ec",
+      "bytes": 13300724,
+      "source_archive": "regional_results/ortho_binary/FractureIQ_ortho_binary_dev/radius_ulna-binary-development-checkpoints.zip",
+      "source_member": "best.pt",
+      "source_checkpoint_sha256": "40d5fa746c7c5ff3b96f0af1dc59d85c23a8b28b2d18d69531d813c6b115916d",
+      "epoch": 9,
+      "tensor_count": 194,
+      "state_dict_exact_match": true,
+      "size": 512,
+      "scope": "development only, patient IDs missing; image-only",
+      "metadata": {
+        "classification_threshold": 0.5,
+        "task": "radius_ulna binary classification",
+        "qualification": "development only, patient IDs unavailable"
+      },
+      "selected_development_metrics": {
+        "group": "radius_ulna",
+        "epoch": 9,
+        "auroc": 0.9592592592592593,
+        "accuracy": 0.918918918918919,
+        "sensitivity": 0.9259259259259259,
+        "specificity": 0.9,
+        "balanced_accuracy": 0.912962962962963,
+        "f1": 0.9433962264150944,
+        "n": 37,
+        "threshold": 0.5
+      },
+      "license": "NVIDIA Source Code License for SegFormer; non-commercial research or evaluation only",
+      "license_file": "licenses/NVIDIA-SegFormer.txt"
+    }
+  },
+  "segmentation": {
+    "candidate": "V4",
+    "native_size": 1536,
+    "eval_size": 768,
+    "crop_size": 512,
+    "proposal_top_k": 3,
+    "proposal_score_min_except_first": 0.1,
+    "nms_iou": 0.4,
+    "roi_weight": 0.65,
+    "global_tile_weight": 0.5,
+    "threshold": 0.5
+  },
+  "flexray": {
+    "repository": "VictorButoi/flexray",
+    "revision": "6b63ddf09cfdff99aea494e3738cf243a4e22cdb",
+    "remote_file": "members/flux0375/onnx/flexray-flux0375-256-fp16.onnx",
+    "sha256": "b8eb8851121cc694f9b529f2cd46f4f1bda29fcbb0eada7b1512af0d57462f15",
+    "bytes": 203297320,
+    "license": "CC-BY-NC-4.0",
+    "label_schema": {
+      "label_names": [
+        "background",
+        "skull",
+        "scapulae",
+        "clavicles",
+        "humeri",
+        "phalanges",
+        "metacarpals",
+        "carpals",
+        "radii",
+        "ulnae",
+        "tibiae",
+        "femurs",
+        "patellae",
+        "fibulae",
+        "metatarsals",
+        "tarsals",
+        "toes",
+        "rib_1",
+        "rib_2",
+        "rib_3",
+        "rib_4",
+        "rib_5",
+        "rib_6",
+        "rib_7",
+        "rib_8",
+        "rib_9",
+        "rib_10",
+        "rib_11",
+        "rib_12",
+        "sternum",
+        "vertebra_c1",
+        "vertebra_c2",
+        "vertebra_c3",
+        "vertebra_c4",
+        "vertebra_c5",
+        "vertebra_c6",
+        "vertebra_c7",
+        "vertebra_t1",
+        "vertebra_t2",
+        "vertebra_t3",
+        "vertebra_t4",
+        "vertebra_t5",
+        "vertebra_t6",
+        "vertebra_t7",
+        "vertebra_t8",
+        "vertebra_t9",
+        "vertebra_t10",
+        "vertebra_t11",
+        "vertebra_t12",
+        "vertebra_l1",
+        "vertebra_l2",
+        "vertebra_l3",
+        "vertebra_l4",
+        "vertebra_l5",
+        "hips",
+        "sacrum",
+        "kidneys",
+        "liver",
+        "spleen",
+        "lungs",
+        "heart"
+      ],
+      "label_order_verified": true,
+      "model_id": "VictorButoi/flexray",
+      "num_labels": 61,
+      "schema_version": 1,
+      "weights_license": "CC-BY-NC-4.0"
+    },
+    "preprocessing": {
+      "color_mode": "grayscale",
+      "image_size": [
+        256,
+        256
+      ],
+      "mean": null,
+      "normalization": {
+        "eps": 1e-08,
+        "percentiles": [
+          0.5,
+          99.5
+        ],
+        "scheme": "percentile_minmax"
+      },
+      "pad_to_square": true,
+      "probability_mode": "multilabel",
+      "scale": "zero_one",
+      "std": null
+    },
+    "included": false,
+    "local_relative_path": "models/external/flexray-flux0375-256-fp16.onnx",
+    "scope": "experimental anatomy only, not fracture mask or clinically validated geometry"
+  }
+}

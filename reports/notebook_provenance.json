@@ -1,0 +1,74 @@
+[
+  {
+    "recipe": "wrist_training",
+    "original_relative_path": "kaggle_wrist/FractureIQ_GPU_Readiness.ipynb",
+    "original_sha256": "3f97d026cb52daec1821c28065838dc9e166efa048f9cff2bd501f54d0b4da9d",
+    "git_copy_sha256": "af1f94b19c666803cd35b0792e9c9e0e489cd37e76c263c8861766599082a9d4",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "wrist_frozen_holdout",
+    "original_relative_path": "kaggle_wrist_holdout/wrist_holdout.ipynb",
+    "original_sha256": "cefd245cdcec8e71111603363bf47307c57a9117d0a39e21a3472fc93ac22872",
+    "git_copy_sha256": "81e7b806871dd267c21348c33c7fe57f13d348d805d3d8c45fff646418b7ab3b",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "forearm_subtype",
+    "original_relative_path": "kaggle_forearm_dev/forearm.ipynb",
+    "original_sha256": "8909005667b158750b6d75b91b805f870127ea80d42f78afe99160e2b2932c4a",
+    "git_copy_sha256": "f4a20f802911e045446a45e6243053e6664c4ec16791352d93c9dcd04df063cf",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "elbow_detection",
+    "original_relative_path": "kaggle_elbow_dev_v2/elbow.ipynb",
+    "original_sha256": "db8ce0fcc29e87a842b423c5b768b8762f87a47994e5505d167a145b78fb74ad",
+    "git_copy_sha256": "b92a7d50967bea45ded051114c9d5fcf7e36b267017ce972ad2d49957b9c0167",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "regional_binary",
+    "original_relative_path": "kaggle_ortho_binary_retry/ortho.ipynb",
+    "original_sha256": "b170e3daa0dae4077ec3bc7ed5e41b81823d2a746cf90ebffb36606ade383475",
+    "git_copy_sha256": "e4128005266aaf486310d657b99397b6743b5f739b4c22f83f8e8f51052b2377",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "segmentation_v2",
+    "original_relative_path": "kaggle_seg_dev_retry/seg.ipynb",
+    "original_sha256": "2ece292934236f5769822f4688c4e40cea4a28311bc402b84e12d8ce61541896",
+    "git_copy_sha256": "6bc5dfee5ef73a0a66fda7e12659165534818c086c3593570494376c1564f41d",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "segmentation_v3",
+    "original_relative_path": "kaggle_seg_tiles/seg_tiles.ipynb",
+    "original_sha256": "7484fa5b4ad6b1d216b36cb6e7f0bd3857956f5250c8147a271b923b7ee8850e",
+    "git_copy_sha256": "d7db6ca5be5ff878f7ba6c2e52bf0295fdb914f12c8ac7ab1a2457bcb4268dd8",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "segmentation_v4",
+    "original_relative_path": "kaggle_seg_roi_v4/seg_roi_v4.ipynb",
+    "original_sha256": "a69de873361d54fc701ea3d4727e4f833255f89f4e52efd08e7daf8619c9cdc4",
+    "git_copy_sha256": "6be2c03208775a6e7256d96aa92d2fec51e38448d8826eb964646200a5daab49",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  },
+  {
+    "recipe": "segmentation_v5",
+    "original_relative_path": "kaggle_seg_residual_v5/seg_residual_v5.ipynb",
+    "original_sha256": "5ac1fefa8ad0b35283f5b7546503648fe66a88553f15710305ee449784f0114a",
+    "git_copy_sha256": "f287bc8257df2d064f5dc408c171c55f0d8875b47258e88c7eb898b75f10f6ac",
+    "embedded_private_files_externalized": true,
+    "outputs_removed": true
+  }
+]

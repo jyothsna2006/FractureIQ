@@ -1,0 +1,33 @@
+{
+  "status": "completed",
+  "audit": {
+    "metadata_rows": 4083,
+    "metadata_negative": 3364,
+    "negative_files": 3366,
+    "positive_identity_screen": 719,
+    "eligible_hand_flag_negatives": 478,
+    "excluded": {
+      "not_hand_flag_only": 1911,
+      "duplicate_or_near_duplicate": 340,
+      "confounded": 610,
+      "decode_error": 25
+    },
+    "dhash_max_distance": 3,
+    "screened_against_all_positive_identities_and_each_other": true
+  },
+  "budget": {
+    "steps_each": 768,
+    "positive_batch": 2,
+    "extra_negative_batch_every_2_steps": 2,
+    "negative_loss_weight": 0.35,
+    "seed": 42,
+    "comparison": "same positive draws and optimizer steps; extra negative compute in treatment; fixed final step",
+    "negative_metrics": "fraction any predicted positive pixel and fraction >=0.1% valid area, mean predicted foreground fraction"
+  },
+  "comparison": {
+    "positive_dice_delta": 0.028109309884409128,
+    "negative_area_false_positive_rate_reduction": -0.04166666666666663,
+    "passed": false,
+    "repeat_required": true
+  }
+}

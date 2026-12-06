@@ -1,0 +1,12 @@
+{
+  "source": "User-provided Codex dataset discovery summary, not independently re-audited here",
+  "existing_v6_masked_training_radiographs": 276,
+  "existing_v6_lesion_instances": 326,
+  "new_genuine_masks_cleared": 0,
+  "new_masks_percent_increase": 0,
+  "weak_views_passed_image_screen": 10317,
+  "patient_clearance_pending": true,
+  "new_negative_controls_cleared": 0,
+  "decision": "retain frozen V4; no more architecture trials; new data discovery optional",
+  "limitations": "Full Codex workbook and downloaded archives were not transferred or reviewed for this staging. Do not conflate V6 training cohort with V4."
+}

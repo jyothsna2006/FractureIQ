@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FractureIQ | Research Workspace</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<body>
+<header><div class="brand"><span class="logo">F<span>IQ</span></span><div><strong>FractureIQ</strong><small>Radiograph research workspace</small></div></div><span id="status" class="status" role="status">Connecting…</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">PHASE 1 / FROZEN MODELS</p><h1>Fracture analysis</h1><p>Explore fracture predictions and manually review the boundaries on authorized radiographs.</p></div><aside>Academic research only. Not for diagnosis or treatment. A negative prediction does not exclude fracture.</aside></section>
+<div class="workspace">
+<section class="panel controls"><h2>Case setup</h2><label>Region<select id="region"><option value="wrist">Wrist</option><option value="forearm">Forearm · radius/ulna</option><option value="elbow">Elbow</option></select></label>
+<label>Primary radiograph<input id="file" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.dcm,.dicom"></label>
+<label id="secondaryLabel">Second view (optional)<input id="second" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.dcm,.dicom"></label>
+<div id="wristOptions"><label class="check"><input id="pediatric" type="checkbox"> Pediatric research case</label></div>
+<div id="forearmOptions" hidden><label class="check"><input id="confirmed" type="checkbox"> Fracture manually confirmed; correct paired-view order</label></div>
+<h3>Research layers</h3><label class="check"><input id="seg" type="checkbox" checked> V4 fracture-mask prediction</label><label class="check"><input id="anatomy" type="checkbox"> Optional FleXray anatomy</label>
+<button id="run" class="primary">Run inference</button><p class="micro">Files stay on this computer. No automatic storage or clinical interpretation.</p><p id="error" role="alert"></p></section>
+<section class="panel viewer"><div class="viewhead"><h2>Radiograph review</h2><span id="dimensions">No image</span></div><div class="toolbar"><button id="brush" disabled>Draw mask</button><button id="erase" disabled>Erase</button><button id="reset" disabled>Reset edits</button><button id="boxes" disabled>Boxes</button><label>Brush <input id="radius" type="range" min="2" max="40" value="8"></label><label>Mask opacity <input id="opacity" type="range" min="0" max="100" value="45"></label></div>
+<div class="canvaswrap"><div id="empty">Select a primary radiograph to begin</div><div id="stage" hidden><canvas id="imageCanvas"></canvas><canvas id="maskCanvas"></canvas><canvas id="boxCanvas"></canvas></div></div>
+<div class="secondary" id="secondaryPreview" hidden><h3>Second view</h3><img id="secondImage" alt="Second radiograph"></div><p id="editStatus" class="micro">Predicted masks are not verified boundaries.</p></section>
+<section class="panel findings"><h2>Model findings</h2><div id="findings"><p class="micro">Inference results appear here.</p></div><h3>Review notices</h3><ul id="warnings"><li>Verify all model outputs.</li></ul><button id="exportMask" disabled>Save edited mask PNG</button><button id="exportJson" disabled>Save research result JSON</button><p class="micro">Manual edits are separate from the original model prediction.</p></section>
+</div><footer>FractureIQ · Frozen V4 segmentation · Local-only research use · No clinical release</footer>
+</main>
+</body></html>

@@ -1,0 +1,83 @@
+{
+  "scope": "academic research; no clinical release",
+  "wrist_patient_separated_holdout": {
+    "images": 748,
+    "classification_n": 748,
+    "score_threshold_coverage": 0.9959893048128342,
+    "selective_accuracy": 0.963758389261745,
+    "accuracy": 0.9625668449197861,
+    "sensitivity": 0.9468599033816425,
+    "specificity": 0.9820359281437125,
+    "f1": 0.9655172413793104,
+    "auroc": 0.988855622089155,
+    "precision": 0.9849246231155779,
+    "recall": 0.9468599033816425,
+    "brier_score": 0.03774108785596159,
+    "detection_n": 748,
+    "ap50": 0.8031827460199993,
+    "map50_95": 0.34497707653905074,
+    "detection_precision": 0.8429602888086642,
+    "detection_recall": 0.8107638888888888,
+    "localization_error_1_minus_iou": 0.26787468407132387,
+    "segmentation_positive_n": 0,
+    "region_accuracy": 1.0
+  },
+  "segmentation_comparative_test": {
+    "eligible_images": 51,
+    "metrics": {
+      "v4": {
+        "dice": 0.4143558172597575,
+        "recall": 0.6914223254783587,
+        "precision": 0.32994903281752636,
+        "zero_dice": 0.1568627450980392
+      },
+      "reduced": {
+        "dice": 0.43137393186969053,
+        "recall": 0.609994961446841,
+        "precision": 0.353793892725153,
+        "zero_dice": 0.27450980392156865
+      },
+      "dice_delta": 0.017018114609932952,
+      "paired_case_bootstrap_ci95": [
+        -0.04274075911611546,
+        0.07946262873592178
+      ],
+      "recall_delta": -0.08142736403151773
+    },
+    "selected": "V4",
+    "patient_independence_unverified": true,
+    "test_consumed_for_selection": true
+  },
+  "parity_checks": {
+    "v4_development_parity": {
+      "observed": 0.4565402604143893,
+      "expected": 0.456803468509099,
+      "v3_observed": 0.4165566539285079,
+      "v3_expected": 0.41659896858539935,
+      "passed": true
+    },
+    "reduced_development_parity": {
+      "observed": 0.5591897861645815,
+      "expected": 0.5592619168261687,
+      "passed": true
+    }
+  },
+  "reproduction": {
+    "42": {
+      "observed": 0.5592619168261687,
+      "historical": 0.5477181614066163,
+      "within_tolerance": true
+    },
+    "73": {
+      "observed": 0.5461243807027737,
+      "historical": 0.5495936451479793,
+      "within_tolerance": true
+    }
+  },
+  "historical_development": {
+    "v4": 0.456803468509099,
+    "v6": 0.43781890820812536,
+    "reduced_best": 0.5592619168261687
+  },
+  "clinical_release": false
+}

@@ -1,0 +1,41 @@
+{
+  "status": "completed",
+  "protocol": {
+    "arms": [
+      "matched_full",
+      "native_anatomy_crop"
+    ],
+    "seed": 42,
+    "steps_each": 768,
+    "positive_batch": 2,
+    "positive_supervision_only": true,
+    "inference": [
+      "full",
+      "crop",
+      "fixed_50_50_fusion"
+    ],
+    "selection": "fixed final step; maximum of crop/fusion predeclared",
+    "dice_gain_required": 0.05,
+    "negative_area_false_positive_increase_max": 0.02,
+    "hand_region_only": true,
+    "min_dev_fracture_coverage": 0.95,
+    "min_median_hand_magnification": 1.15,
+    "qualification": "screen only; repeat seed and separate holdout necessary before replacing V4",
+    "stop_if_failed": "retain V4 as primary development candidate, no clinical clearance"
+  },
+  "crop_audit": {
+    "train_positive": 128,
+    "dev_positive": 24,
+    "dev_negative": 48,
+    "hand_train_active": 57,
+    "hand_dev_active": 10,
+    "dev_hand_cases": 18,
+    "dev_hand_mean_coverage": 1.0,
+    "dev_hand_min_coverage": 1.0,
+    "dev_hand_median_magnification": 1.092962962962963,
+    "train_empty_crops": 0,
+    "no_mask_used_for_crop_selection": true
+  },
+  "passed": false,
+  "decision": "crop geometry gate failed; stop segmentation research and retain V4"
+}

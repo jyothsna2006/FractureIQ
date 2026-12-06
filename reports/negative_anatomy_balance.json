@@ -1,0 +1,66 @@
+{
+  "status": "completed",
+  "anatomy_audit": {
+    "hand_positive_cases": 18,
+    "negative_cases": 48,
+    "mean_fracture_mask_coverage_at_prior_0_5": 0.9992792876344327,
+    "min_fracture_mask_coverage": 0.992,
+    "mean_prior_area": 0.1375057452315761,
+    "caveat": "development fracture coverage, not anatomical mask accuracy; fallback maps preserve predictions if anatomy missing"
+  },
+  "policy": {
+    "negative_weights": [
+      0.5,
+      0.65
+    ],
+    "negative_batch": 2,
+    "negative_frequency": "every step",
+    "hard_pixel_weight": 0.5,
+    "classifier_gate": false,
+    "steps_per_arm": 768,
+    "seed": 42,
+    "positive_draws_matched": true,
+    "anatomy": "inference-only soft attenuation, known hand-flag cases; 8-pixel dilation at 512; no hard exclusion",
+    "outside_attenuation": [
+      0.75,
+      0.5
+    ],
+    "gate_min_negative_area_rate_reduction": 0.1,
+    "gate_max_positive_dice_loss": 0.02,
+    "fixed_final_step": 768,
+    "repeat_and_reserved_confirmation_required": true
+  },
+  "comparison": {
+    "weight_0.5/unguided": {
+      "dice_delta": -0.07923252880573273,
+      "negative_area_rate_reduction": 0.6875,
+      "passed": false
+    },
+    "weight_0.5/soft_075": {
+      "dice_delta": -0.07910731993615627,
+      "negative_area_rate_reduction": 0.7083333333333334,
+      "passed": false
+    },
+    "weight_0.5/soft_050": {
+      "dice_delta": -0.07910185120999813,
+      "negative_area_rate_reduction": 0.7083333333333334,
+      "passed": false
+    },
+    "weight_0.65/unguided": {
+      "dice_delta": -0.13610200777960318,
+      "negative_area_rate_reduction": 0.7291666666666666,
+      "passed": false
+    },
+    "weight_0.65/soft_075": {
+      "dice_delta": -0.13579078041948378,
+      "negative_area_rate_reduction": 0.7291666666666666,
+      "passed": false
+    },
+    "weight_0.65/soft_050": {
+      "dice_delta": -0.13577915425412357,
+      "negative_area_rate_reduction": 0.7291666666666666,
+      "passed": false
+    }
+  },
+  "decision": "no qualified candidate; no automatic scale-up"
+}

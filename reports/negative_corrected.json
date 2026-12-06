@@ -1,0 +1,43 @@
+{
+  "status": "completed",
+  "policy": {
+    "steps": 768,
+    "seed": 42,
+    "positive_batch": 2,
+    "negative_batch_each_step": 2,
+    "negative_weight": 1.0,
+    "hard_pixel_weight": 0.5,
+    "classification_weight": 0.25,
+    "gate_thresholds": [
+      0.25,
+      0.5
+    ],
+    "gate_scope": "known hand-flagged images only, other anatomies ungated",
+    "positive_gate_sensitivity_min": 0.95,
+    "minimum_negative_area_rate_reduction": 0.1,
+    "maximum_positive_dice_loss": 0.02,
+    "selection_dev_only": true,
+    "positive_train_hand": 91,
+    "positive_dev_hand": 18,
+    "negative_dev": 48,
+    "comparison": "original baseline same cohort/positive draws and step budget; extra negative compute; no independent patient claims"
+  },
+  "comparison": {
+    "ungated": {
+      "dice_delta": -0.1170493952425507,
+      "negative_area_rate_reduction": 0.6666666666666666,
+      "passed": false
+    },
+    "gate_025": {
+      "dice_delta": -0.14009904036841664,
+      "negative_area_rate_reduction": 0.6666666666666666,
+      "passed": false
+    },
+    "gate_050": {
+      "dice_delta": -0.1538070842119244,
+      "negative_area_rate_reduction": 0.6666666666666666,
+      "passed": false
+    }
+  },
+  "decision": "no qualified negative suppression candidate"
+}
