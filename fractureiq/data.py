@@ -17,47 +17,62 @@ def read_manifest(path):
         rows.append(r)
     return rows
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 def audit(rows):
     errors=[]; hashes={}; patients={}; counts=Counter(); groups=defaultdict(Counter)
     for r in rows:
         try:
-            assert r.get('source') and r.get('license_verified') is True and r.get('split') in ['train','val','test'], 'source/license/split required'
-            assert r.get('region') in REGIONS and r.get('age_group') in ['adult','pediatric','unknown'], 'invalid region/age'
-            assert r.get('label') in [None,0,1], 'invalid fracture label'
-            assert r.get('patient_id') or r.get('official_patient_split') is True, 'patient grouping or verified official split required'
+            require(r.get('source') and r.get('license_verified') is True and r.get('split') in ['train','val','test'], 'source/license/split required')
+            require(r.get('region') in REGIONS and r.get('age_group') in ['adult','pediatric','unknown'], 'invalid region/age')
+            require(r.get('label') in [None,0,1], 'invalid fracture label')
+            require(r.get('patient_id') or r.get('official_patient_split') is True, 'patient grouping or verified official split required')
             if r.get('patient_id'):
-                key=(r['source'],str(r['patient_id'])); assert patients.setdefault(key,r['split'])==r['split'], 'patient leakage'
+                key=(r['source'],str(r['patient_id'])); require(patients.setdefault(key,r['split'])==r['split'], 'patient leakage')
             with open_xray(r['image']) as im:
                 gray=gray8(im); size=gray.size; digest=hashlib.sha256(str(size).encode()+gray.tobytes()).hexdigest()
-            assert min(size)>=32, 'image too small'
-            assert digest not in hashes, 'duplicate decoded pixels'; hashes[digest]=r['split']
+            require(min(size)>=32, 'image too small')
+            require(digest not in hashes, 'duplicate decoded pixels'); hashes[digest]=r['split']
             if r.get('boxes') is not None:
-                assert r.get('boxes_complete') is True, 'boxes must be verified exhaustive'
-                assert len(r['boxes'])<=16, 'more than 16 fracture instances'
-                for x1,y1,x2,y2 in r['boxes']: assert 0<=x1<x2<=1 and 0<=y1<y2<=1, 'invalid box'
-                assert not (r.get('label')==0 and r['boxes']) and not (r.get('label')==1 and not r['boxes']), 'box/class contradiction'
+                require(r.get('boxes_complete') is True, 'boxes must be verified exhaustive')
+                require(len(r['boxes'])<=16, 'more than 16 fracture instances')
+                for x1,y1,x2,y2 in r['boxes']: require(0<=x1<x2<=1 and 0<=y1<y2<=1, 'invalid box')
+                require(not (r.get('label')==0 and r['boxes']) and not (r.get('label')==1 and not r['boxes']), 'box/class contradiction')
             if r.get('mask'):
-                assert r.get('mask_complete', True), 'mask must be exhaustive'
+                require(r.get('mask_complete', True), 'mask must be exhaustive')
                 with Image.open(r['mask']) as m:
-                    assert m.size==size and set(np.unique(m.convert('L'))).issubset({0,1,255}), 'mask size or values invalid'
-                    assert not (r.get('label')==0 and np.any(np.array(m))) and not (r.get('label')==1 and not np.any(np.array(m))), 'mask/class contradiction'
-            assert r.get('label') is not None or r.get('boxes') is not None or r.get('mask'), 'no task supervision'
+                    require(m.size==size and set(np.unique(m.convert('L'))).issubset({0,1,255}), 'mask size or values invalid')
+                    require(not (r.get('label')==0 and np.any(np.array(m))) and not (r.get('label')==1 and not np.any(np.array(m))), 'mask/class contradiction')
+            require(r.get('label') is not None or r.get('boxes') is not None or r.get('mask'), 'no task supervision')
             counts[r['split']]+=1; g=groups[(r['split'],r['region'],r['age_group'])]; g['images']+=1; g['class_labels']+=r.get('label') is not None; g['boxes']+=r.get('boxes') is not None; g['masks']+=bool(r.get('mask'))
         except Exception as e: errors.append({'line':r['_line'],'error':str(e)})
     return {'counts':dict(counts),'groups':{'/'.join(k):dict(v) for k,v in groups.items()},'errors':errors,'near_duplicate_review':'source adapter may screen candidates; cross-dataset review is separate'}
 
 def dicom_image(stream):
     import pydicom
+    from pydicom.errors import InvalidDicomError
     from pydicom.pixels import apply_modality_lut
 
-    dataset = pydicom.dcmread(stream)
-    width, height = int(dataset.Columns), int(dataset.Rows)
+    try:
+        dataset = pydicom.dcmread(stream)
+        width, height = int(dataset.Columns), int(dataset.Rows)
+        frames = int(getattr(dataset, "NumberOfFrames", 1))
+        photometric = dataset.PhotometricInterpretation
+    except (InvalidDicomError, AttributeError, TypeError, ValueError) as exc:
+        raise ValueError('The DICOM header is invalid or missing image geometry.') from exc
     if (min(width, height) < 32 or width * height > 20_000_000
-            or int(getattr(dataset, "NumberOfFrames", 1)) != 1
-            or dataset.PhotometricInterpretation not in {"MONOCHROME1", "MONOCHROME2"}):
+            or frames != 1 or photometric not in {"MONOCHROME1", "MONOCHROME2"}):
         raise ValueError("Only single-frame grayscale DICOM images are supported")
-    pixels = apply_modality_lut(dataset.pixel_array, dataset).astype(np.float32)
-    if dataset.PhotometricInterpretation == "MONOCHROME1":
+    try:
+        pixels = apply_modality_lut(dataset.pixel_array, dataset).astype(np.float32)
+    except (AttributeError, NotImplementedError, RuntimeError, TypeError, ValueError) as exc:
+        raise ValueError('DICOM pixel data is invalid or requires an unavailable decoder.') from exc
+    if pixels.shape != (height, width):
+        raise ValueError('DICOM pixel data does not match the declared single-frame geometry.')
+    if photometric == "MONOCHROME1":
         pixels = -pixels
     return Image.fromarray(pixels)
 

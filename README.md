@@ -16,7 +16,7 @@ V4 was chosen using a predeclared comparative rule. The reduced model's 1.70-poi
 
 ## Repository scope
 
-This repository contains shared training/data modules, cleaned training notebooks, local research scripts, aggregate results, nine verified inference-only weight files and a self-contained local browser application. The original laptop research workspace is preserved. The original standalone React/FastAPI source was not recovered; the new local application uses Python HTTP serving and vanilla browser JavaScript. GPU integration and HTTP smoke tests passed. Browser interaction testing remains separate. Phase 2 geometry and Phase 3 clinician support are planned, not implemented here.
+This repository contains shared training/data modules, cleaned training notebooks, local research scripts, aggregate results, nine verified inference-only weight files and a self-contained local browser application. The original laptop research workspace is preserved. The original standalone React/FastAPI source was not recovered; the new local application uses Python HTTP serving and vanilla browser JavaScript. GPU integration, HTTP and Chrome interaction tests are documented in [the full system audit](reports/full_system_audit/README.md). The workbench includes image review, editable masks, and measured inference-stage previews. Phase 2 geometry and Phase 3 clinician support are planned, not implemented here.
 
 ## Environment and use
 

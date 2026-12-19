@@ -1,0 +1,19 @@
+test_audit_rejects_unverified_license (workbench_contract.WorkbenchContract.test_audit_rejects_unverified_license) ... ok
+test_boolean (workbench_contract.WorkbenchContract.test_boolean) ... ok
+test_conflict (workbench_contract.WorkbenchContract.test_conflict) ... ok
+test_flexray_rejects_excessive_padded_dimensions (workbench_contract.WorkbenchContract.test_flexray_rejects_excessive_padded_dimensions) ... ok
+test_invalid_dicom_is_a_validation_error (workbench_contract.WorkbenchContract.test_invalid_dicom_is_a_validation_error) ... ok
+test_invalid_second_input_is_not_discarded (workbench_contract.WorkbenchContract.test_invalid_second_input_is_not_discarded) ... ok
+test_null_second_preserves_single_view (workbench_contract.WorkbenchContract.test_null_second_preserves_single_view) ... ok
+test_raster_orientation_is_applied (workbench_contract.WorkbenchContract.test_raster_orientation_is_applied) ... ok
+test_single (workbench_contract.WorkbenchContract.test_single) ... ok
+test_split (workbench_contract.WorkbenchContract.test_split) ... ok
+test_split_high_depth_before_windowing (workbench_contract.WorkbenchContract.test_split_high_depth_before_windowing) ... ok
+test_split_trace_records_shared_work_once (workbench_contract.WorkbenchContract.test_split_trace_records_shared_work_once) ... ok
+test_trace_bounds_preview_and_skipped_time (workbench_contract.WorkbenchContract.test_trace_bounds_preview_and_skipped_time) ... ok
+test_two_views (workbench_contract.WorkbenchContract.test_two_views) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.197s
+
+OK

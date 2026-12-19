@@ -2,20 +2,33 @@
 import argparse,base64,binascii,io,json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from threading import BoundedSemaphore
+from time import perf_counter
 from urllib.parse import urlsplit
-from PIL import Image
-import numpy as np
+from PIL import Image, ImageOps
 from .inference import Engine,ROOT,NOTICE,valid_image
 from .data import dicom_image
 MAX_BODY=36*1024*1024
 Image.MAX_IMAGE_PIXELS=20_000_000
-def read_image(blob,name=''):
+def read_source_image(blob, name=''):
     if len(blob)>12*1024*1024:raise ValueError('Maximum image file size is 12 MiB.')
     stream=io.BytesIO(blob)
-    if name.lower().endswith(('.dcm','.dicom')):return valid_image(dicom_image(stream))
-    with Image.open(stream) as im:
-        if im.format not in ['PNG','JPEG','TIFF','BMP']:raise ValueError('Use PNG, JPEG, TIFF, BMP or DICOM.')
-        return valid_image(im)
+    if name.lower().endswith(('.dcm','.dicom')):
+        return dicom_image(stream)
+    try:
+        with Image.open(stream) as im:
+            if im.format not in ['PNG','JPEG','TIFF','BMP']:raise ValueError('Use PNG, JPEG, TIFF, BMP or DICOM.')
+            if min(im.size) < 32 or im.width * im.height > 20_000_000:
+                raise ValueError('Image must be at least 32 pixels per side and at most 20 megapixels.')
+            return ImageOps.exif_transpose(im)
+    except Image.DecompressionBombError as exc:
+        raise ValueError('Maximum image size is 20 megapixels.') from exc
+
+
+def read_image(blob, name=''):
+    return valid_image(read_source_image(blob, name))
+
+
 def png(im):
     b=io.BytesIO();im.save(b,format='PNG');return base64.b64encode(b.getvalue()).decode('ascii')
 def serialize(result):
@@ -23,32 +36,62 @@ def serialize(result):
     if 'mask' in result:result['mask_png']=png(Image.fromarray(result.pop('mask')*255))
     if 'anatomy_masks' in result:
         result['anatomy_pngs']={k:png(Image.fromarray(v*255)) for k,v in result.pop('anatomy_masks').items()}
+    for stage in result.get('pipeline', ()):
+        if 'preview' in stage:
+            stage['preview_png'] = png(stage.pop('preview'))
     return result
 def analyze_request(engine,data):
-    def decode(field):
+    def decode(field, *, preserve_depth=False):
+        started = perf_counter()
         item=data[field]
-        if not isinstance(item,dict):raise ValueError('Invalid image field.')
-        return read_image(base64.b64decode(item['base64'],validate=True),str(item.get('name','')))
-    for field in ['segmentation','anatomy','pediatric','confirmed_positive','split_composite']:
+        if not isinstance(item,dict) or not isinstance(item.get('base64'),str):
+            raise ValueError(f'Invalid {field} image field.')
+        view = read_source_image(base64.b64decode(item['base64'],validate=True),str(item.get('name','')))
+        if not preserve_depth:
+            view = valid_image(view)
+        return view, round((perf_counter() - started) * 1000, 2)
+    for field in ['segmentation','anatomy','pediatric','confirmed_positive','split_composite','intermediates']:
         if field in data and type(data[field]) is not bool:raise ValueError('Invalid option '+field)
-    im=decode('image');second=decode('second') if data.get('second') else None
     split=data.get('split_composite',False)
+    has_second = data.get('second') is not None
+    if split and has_second:
+        raise ValueError('Use separate files or a confirmed composite, not both.')
+    im, decode_ms = decode('image', preserve_depth=split)
+    second, second_decode_ms = decode('second') if has_second else (None, None)
+    split_ms = None
     if split:
-        if second is not None:raise ValueError('Use separate files or a confirmed composite, not both.')
+        started = perf_counter()
         if im.width<64:raise ValueError('Each split view must be at least 32 pixels wide.')
         midpoint=im.width//2
-        second=im.crop((midpoint,0,im.width,im.height));im=im.crop((0,0,midpoint,im.height))
+        second=valid_image(im.crop((midpoint,0,im.width,im.height)))
+        im=valid_image(im.crop((0,0,midpoint,im.height)))
+        split_ms = round((perf_counter() - started) * 1000, 2)
     opts={k:data.get(k,False) for k in ['segmentation','anatomy','pediatric','confirmed_positive']}
-    def review(view,paired,options):
-        result=serialize(engine.analyze(view,data['region'],paired,**options));result['preview_png']=png(view);return result
-    result=review(im,second,opts)
+    if data.get('intermediates'):
+        opts['intermediates'] = True
+    def review(view,paired,options,elapsed):
+        result=serialize(engine.analyze(view,data['region'],paired,**options))
+        result['preview_png']=png(view)
+        stages = result.setdefault('pipeline', [])
+        prefix = []
+        if elapsed is not None:
+            detail = 'Decoded at source depth and applied supported orientation metadata.' if split else 'Decoded, oriented and prepared the local image in grayscale.'
+            prefix.append({'stage': 'File decoding', 'status': 'completed', 'detail': detail, 'elapsed_ms': elapsed})
+        if split_ms is not None:
+            prefix.append({'stage': 'Confirmed midpoint split', 'status': 'completed', 'detail': 'Cropped at source depth and prepared each view separately. The right crop keeps any odd final column.', 'elapsed_ms': split_ms} if elapsed is not None else
+                          {'stage': 'Shared image decoding and split', 'status': 'shared', 'detail': 'See the left view for the measured time of this shared operation.'})
+        stages[:0] = prefix
+        return result
+    result=review(im,second,opts,decode_ms)
     result['view_label']='Left half' if split else 'Primary view'
     result['source_layout']='explicit_equal_halves' if split else ('separate_files' if second is not None else 'single_view')
     if second is not None:
-        secondary=review(second,None,{**opts,'confirmed_positive':False})
+        secondary=review(second,None,{**opts,'confirmed_positive':False},second_decode_ms)
         secondary['view_label']='Right half' if split else 'Second view';result['second_result']=secondary
     return result
 def serve(engine,port):
+    analysis_slot = BoundedSemaphore(1)
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass # Avoid logging medical request details.
         def send(self,status,payload,typ='application/json; charset=utf-8'):
@@ -65,7 +108,7 @@ def serve(engine,port):
             if not self.allowed():return self.json(403,{'error':'Local access only'})
             path=urlsplit(self.path).path
             if path=='/health':return self.json(200,{'status':'ready','device':str(engine.device),'clinical_release':False,'models':len(engine.spec['models'])})
-            static={'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','text/javascript; charset=utf-8'),'/styles.css':('styles.css','text/css; charset=utf-8')}
+            static={'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','text/javascript; charset=utf-8'),'/styles.css':('styles.css','text/css; charset=utf-8'),'/favicon.png':('favicon.png','image/png')}
             if path not in static:return self.json(404,{'error':'Not found'})
             file,typ=static[path];self.send(200,(ROOT/'app'/file).read_bytes(),typ)
         def do_POST(self):
@@ -74,13 +117,20 @@ def serve(engine,port):
             if self.headers.get('Content-Type','').split(';')[0]!='application/json':return self.json(415,{'error':'JSON required'})
             try:
                 n=int(self.headers.get('Content-Length','0'))
-                if not 0<n<=MAX_BODY:return self.json(413,{'error':'Request too large'})
+            except ValueError:
+                return self.json(400,{'error':'Invalid request size.'})
+            if not 0<n<=MAX_BODY:return self.json(413,{'error':'Invalid request size or body exceeds 36 MiB.'})
+            if not analysis_slot.acquire(blocking=False):
+                return self.json(503,{'error':'Another analysis is running. Retry when it finishes.'})
+            try:
                 self.connection.settimeout(180)
                 data=json.loads(self.rfile.read(n))
                 if not isinstance(data,dict):raise ValueError('Expected JSON object')
                 return self.json(200,analyze_request(engine,data))
             except (ValueError,KeyError,TypeError,binascii.Error,OSError,RuntimeError,ImportError) as e:return self.json(400,{'error':str(e)})
             except Exception:return self.json(500,{'error':'Inference failed. Review the local environment; no result was produced.'})
+            finally:
+                analysis_slot.release()
     server=ThreadingHTTPServer(('127.0.0.1',port),Handler)
     print(f'FractureIQ research workspace: http://127.0.0.1:{port}',flush=True)
     try:server.serve_forever()

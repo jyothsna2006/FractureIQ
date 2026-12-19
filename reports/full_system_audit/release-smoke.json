@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "device": "cuda",
+  "clinical_release": false,
+  "tests": {
+    "model_checksums": {
+      "verified": 9,
+      "passed": true
+    },
+    "wrist_inference": {
+      "finite_score": true,
+      "boxes_in_bounds": true,
+      "subtype_checked": false,
+      "synthetic_input": true,
+      "passed": true
+    },
+    "elbow_inference": {
+      "finite_score": true,
+      "boxes_in_bounds": true,
+      "subtype_checked": false,
+      "synthetic_input": true,
+      "passed": true
+    },
+    "forearm_inference": {
+      "finite_score": true,
+      "boxes_in_bounds": true,
+      "subtype_checked": true,
+      "synthetic_input": true,
+      "passed": true
+    },
+    "scope_guards": {
+      "adult_wrist_blocked": true,
+      "unconfirmed_forearm_subtype_blocked": true,
+      "passed": true
+    },
+    "dicom_decode": {
+      "synthetic_16bit": true,
+      "size": [
+        96,
+        64
+      ],
+      "passed": true
+    },
+    "v4_development_parity": {
+      "n": 37,
+      "dice": 0.4565407912423079,
+      "historical_dice": 0.456803468509099,
+      "passed": true,
+      "not_new_holdout": true
+    },
+    "segmentation_and_anatomy": {
+      "restored_original_dimensions": true,
+      "binary_masks": true,
+      "anatomy_labels": 6,
+      "synthetic_input": true,
+      "passed": true
+    },
+    "http_inference": {
+      "health": true,
+      "static_ui": true,
+      "real_model_endpoint": true,
+      "cross_origin_blocked": true,
+      "passed": true
+    }
+  },
+  "no_training": true,
+  "publisher_test_reopened": false
+}

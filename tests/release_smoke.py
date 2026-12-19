@@ -7,10 +7,12 @@ from fractureiq.inference import Engine,ROOT,digest
 from fractureiq.app import read_image,analyze_request
 from fractureiq.data import transform
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--research-root',type=Path,required=True);p.add_argument('--device',default='cuda',choices=['cuda','cpu']);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--research-root',type=Path,required=True);p.add_argument('--device',default='cuda',choices=['cuda','cpu'])
+    p.add_argument('--report', type=Path, default=ROOT/'reports'/'release_smoke_test.json')
+    a=p.parse_args()
     r=a.research_root;engine=Engine(device=a.device);torch.set_num_threads(3)
     report={'status':'running','device':a.device,'clinical_release':False,'tests':{},'no_training':True,'publisher_test_reopened':False}
-    dest=ROOT/'reports'/'release_smoke_test.json'
+    dest=a.report
     def record(name,value):
         report['tests'][name]=value;dest.write_text(json.dumps(report,indent=2));print(name,value,flush=True)
     im=Image.new('L',(384,512),30);d=ImageDraw.Draw(im);d.rectangle((120,20,170,490),fill=170);d.rectangle((200,20,230,490),fill=155);d.line((120,250,170,260),fill=80,width=3)

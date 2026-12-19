@@ -1,0 +1,13 @@
+model_checksums {'verified': 9, 'passed': True}
+wrist_inference {'finite_score': True, 'boxes_in_bounds': True, 'subtype_checked': False, 'synthetic_input': True, 'passed': True}
+elbow_inference {'finite_score': True, 'boxes_in_bounds': True, 'subtype_checked': False, 'synthetic_input': True, 'passed': True}
+forearm_inference {'finite_score': True, 'boxes_in_bounds': True, 'subtype_checked': True, 'synthetic_input': True, 'passed': True}
+scope_guards {'adult_wrist_blocked': True, 'unconfirmed_forearm_subtype_blocked': True, 'passed': True}
+dicom_decode {'synthetic_16bit': True, 'size': [96, 64], 'passed': True}
+V4 development parity 10 / 37
+V4 development parity 20 / 37
+V4 development parity 30 / 37
+v4_development_parity {'n': 37, 'dice': 0.4565407912423079, 'historical_dice': 0.456803468509099, 'passed': True, 'not_new_holdout': True}
+segmentation_and_anatomy {'restored_original_dimensions': True, 'binary_masks': True, 'anatomy_labels': 6, 'synthetic_input': True, 'passed': True}
+http_inference {'health': True, 'static_ui': True, 'real_model_endpoint': True, 'cross_origin_blocked': True, 'passed': True}
+RELEASE SMOKE PASSED
