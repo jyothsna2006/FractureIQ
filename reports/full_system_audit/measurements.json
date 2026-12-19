@@ -1,0 +1,146 @@
+{
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "torch": "2.8.0+cu128",
+  "driver_query": "591.59, 4096 MiB, 468 MiB",
+  "protocol": "Local process, wall clock with CUDA synchronization; includes image decode, model load, inference and PNG serialization. Synthetic inputs except for development geometry and duplicate audit.",
+  "initial_rss_mib": {
+    "working_set": 444.04,
+    "peak_working_set": 444.04
+  },
+  "single_with_v4": {
+    "elapsed_ms": [
+      5256.22,
+      703.76,
+      672.94
+    ],
+    "median_ms": 703.76,
+    "peak_allocated_mib": [
+      179.59,
+      179.59,
+      179.59
+    ],
+    "peak_reserved_mib": [
+      240.0,
+      240.0,
+      240.0
+    ],
+    "rss_after_mib": {
+      "working_set": 1273.56,
+      "peak_working_set": 1280.89
+    }
+  },
+  "paired_with_v4": {
+    "elapsed_ms": [
+      1332.25,
+      1379.72,
+      1502.84
+    ],
+    "median_ms": 1379.72,
+    "peak_allocated_mib": [
+      179.59,
+      179.59,
+      179.59
+    ],
+    "peak_reserved_mib": [
+      240.0,
+      240.0,
+      240.0
+    ],
+    "rss_after_mib": {
+      "working_set": 1242.29,
+      "peak_working_set": 1290.49
+    }
+  },
+  "single_v4_and_flexray": {
+    "elapsed_ms": [
+      2749.37,
+      1658.59
+    ],
+    "median_ms": 2203.98,
+    "peak_allocated_mib": [
+      179.59,
+      179.59
+    ],
+    "peak_reserved_mib": [
+      240.0,
+      240.0
+    ],
+    "rss_after_mib": {
+      "working_set": 1875.57,
+      "peak_working_set": 2009.79
+    }
+  },
+  "stages": [
+    "File decoding",
+    "Input validation",
+    "Regional preprocessing",
+    "Wrist joint forward pass and classification",
+    "Wrist detection postprocessing",
+    "V4 canvas preparation",
+    "V4 region proposals",
+    "Global segmentation",
+    "Tiled segmentation",
+    "Global and tile fusion",
+    "ROI refinement",
+    "ROI fusion",
+    "Coordinate restoration",
+    "Mask threshold",
+    "FleXray anatomy"
+  ],
+  "asset_hashes_verified": 10,
+  "development": {
+    "decoded_cohort_counts": {
+      "train": 348,
+      "val": 37
+    },
+    "decoded_cross_split_exact_duplicates": 0,
+    "decoded_within_split_exact_duplicates": 0,
+    "patient_ids_in_manifest": false,
+    "split_geometry": {
+      "same_primary_mask": true,
+      "same_secondary_mask": true,
+      "matching_shapes": true,
+      "construction": "Two unrelated existing development panels. The right panel was resized to the left panel before composing.",
+      "joint_left_comparison": {
+        "dice": 0.29709364908503766,
+        "iou": 0.17446270543615677,
+        "foreground_pixels": 569,
+        "reference_pixels": 360,
+        "intersection_pixels": 138
+      },
+      "joint_right_comparison": {
+        "dice": 0.0,
+        "iou": 0.0,
+        "foreground_pixels": 0,
+        "reference_pixels": 563,
+        "intersection_pixels": 0
+      }
+    },
+    "first_development_panel_with_publisher_mask": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "foreground_pixels": 360,
+      "reference_pixels": 148,
+      "intersection_pixels": 0
+    }
+  },
+  "http": {
+    "root": 200,
+    "script": 200,
+    "css": 200,
+    "favicon": 200,
+    "health": 200,
+    "unknown": 404,
+    "broken_dicom": 400,
+    "empty_second": 400,
+    "unsupported_type": 415,
+    "foreign_origin": 403,
+    "valid_scope_skip": 200,
+    "simultaneous_analyses": [
+      200,
+      503
+    ],
+    "recovery": 200,
+    "no_store": "no-store"
+  }
+}

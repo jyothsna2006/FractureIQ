@@ -1,0 +1,149 @@
+FIT_GPU 16
+FIT_GPU 32
+FIT_GPU 48
+FIT_GPU 64
+FIT_GPU 80
+DEV_GPU 10
+DEV_GPU 20
+DEV_GPU 30
+DEV_GPU 40
+DEV_GPU 50
+DEV_GPU 60
+DEV_GPU 70
+DEV_GPU 80
+{
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "fit_counts": {
+    "positives": 47,
+    "negatives": 48,
+    "fit_excluded_identity_screen": 1
+  },
+  "identity": {
+    "development_exact_duplicate_pairs": 0,
+    "development_near_or_exact_pairs": 1,
+    "cross_calibration_review_near_or_exact_pairs": 1,
+    "flagged_pairs": [
+      [
+        "V4-003",
+        "V4-067",
+        false,
+        true
+      ]
+    ],
+    "patient_ids_available": false
+  },
+  "gpu_development_total_seconds": 28.365714699997625,
+  "archived_negative_exact_masks": 44,
+  "negative_pixel_attribution": {
+    "retained_from_global_tile": 18779,
+    "added_by_roi_fusion": 23529,
+    "removed_by_roi_fusion": 9511,
+    "global_only_in_current_blend": 1762,
+    "tiled_only_in_current_blend": 2746,
+    "global_and_tile_in_current_blend": 14271
+  },
+  "selection": {
+    "mask_threshold": {
+      "calibration_failures": {
+        "threshold_0.55": [
+          "negative_reduction_under_10pp"
+        ],
+        "threshold_0.60": [
+          "recall_drop_exceeds_2pp"
+        ],
+        "threshold_0.65": [
+          "recall_drop_exceeds_2pp"
+        ],
+        "threshold_0.70": [
+          "recall_drop_exceeds_2pp"
+        ]
+      },
+      "selected": null
+    },
+    "calibrated_rejection": {
+      "calibration_failures": {
+        "reject_top64_0.55": [
+          "negative_reduction_under_10pp"
+        ],
+        "reject_top64_0.65": [
+          "negative_reduction_under_10pp"
+        ],
+        "reject_top64_0.75": [],
+        "reject_top64_0.85": [
+          "more_zero_overlap_cases",
+          "reduced_lesion_sensitivity_iou10",
+          "dice_drop_exceeds_2pp",
+          "recall_drop_exceeds_2pp"
+        ]
+      },
+      "selected": "reject_top64_0.75",
+      "review_failures": []
+    },
+    "roi_filter": {
+      "calibration_failures": {
+        "roi_floor_0.25": [
+          "negative_reduction_under_10pp"
+        ],
+        "roi_floor_0.50": [
+          "negative_reduction_under_10pp",
+          "more_zero_overlap_cases",
+          "reduced_lesion_sensitivity_iou10",
+          "recall_drop_exceeds_2pp"
+        ],
+        "roi_floor_0.75": [
+          "negative_reduction_under_10pp",
+          "more_zero_overlap_cases",
+          "reduced_lesion_sensitivity_iou10",
+          "recall_drop_exceeds_2pp"
+        ]
+      },
+      "selected": null
+    },
+    "hard_classification": {
+      "calibration_failures": {
+        "class_gate_0.20": [
+          "more_zero_overlap_cases",
+          "reduced_lesion_sensitivity_iou10",
+          "dice_drop_exceeds_2pp",
+          "recall_drop_exceeds_2pp"
+        ],
+        "class_gate_0.35": [
+          "more_zero_overlap_cases",
+          "reduced_lesion_sensitivity_iou10",
+          "dice_drop_exceeds_2pp",
+          "recall_drop_exceeds_2pp"
+        ],
+        "class_gate_0.50": [
+          "more_zero_overlap_cases",
+          "reduced_lesion_sensitivity_iou10",
+          "dice_drop_exceeds_2pp",
+          "recall_drop_exceeds_2pp"
+        ]
+      },
+      "selected": null
+    },
+    "protected_classification": {
+      "calibration_failures": {
+        "class_keep_strong_0.20": [],
+        "class_keep_strong_0.35": [],
+        "class_keep_strong_0.50": []
+      },
+      "selected": "class_keep_strong_0.50",
+      "review_failures": []
+    },
+    "trained_pixel_head": {
+      "calibration_failures": {
+        "fit_positive_only": [
+          "recall_drop_exceeds_2pp"
+        ],
+        "fit_negative_aware": [
+          "more_zero_overlap_cases",
+          "reduced_lesion_sensitivity_iou10",
+          "dice_drop_exceeds_2pp",
+          "recall_drop_exceeds_2pp"
+        ]
+      },
+      "selected": null
+    }
+  }
+}

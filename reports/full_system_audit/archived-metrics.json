@@ -1,0 +1,15 @@
+{
+  "scope": "Frozen V4 archived development outputs on 512 reference grid, no new inference",
+  "archive_sha256": "00464475d209ccd1cbd47287a76a072abf844866588e5e6a9aed5d9f194faa7d",
+  "threshold": 0.5,
+  "positive_cases": 37,
+  "negative_cases": 48,
+  "shared_positive_negative_image_ids": 0,
+  "positive_mean_dice": 0.4583365833670893,
+  "positive_mean_iou": 0.34520658450018105,
+  "positive_mean_recall": 0.6103880571492982,
+  "positive_zero_overlap_count": 7,
+  "negative_any_foreground_count": 48,
+  "negative_at_least_0_1_percent_foreground_count": 46,
+  "negative_mean_foreground_fraction": 0.004105727690026771
+}

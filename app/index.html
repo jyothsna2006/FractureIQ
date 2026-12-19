@@ -1,22 +1,338 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FractureIQ | Research Workspace</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FractureIQ | Research Workbench</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/geometry.js" defer></script>
+    <script src="/geometry-lab.js" defer></script>
+    <script src="/app.js" defer></script>
+</head>
 <body>
-<header><div class="brand"><span class="logo">F<span>IQ</span></span><div><strong>FractureIQ</strong><small>Radiograph research workspace</small></div></div><span id="status" class="status" role="status">Connecting…</span></header>
-<main>
-<section class="intro"><div><p class="eyebrow">PHASE 1 / FROZEN MODELS</p><h1>Fracture analysis</h1><p>Explore fracture predictions and manually review the boundaries on authorized radiographs.</p></div><aside>Academic research only. Not for diagnosis or treatment. A negative prediction does not exclude fracture.</aside></section>
-<div class="workspace">
-<section class="panel controls"><h2>Case setup</h2><label>Region<select id="region"><option value="wrist">Wrist</option><option value="forearm">Forearm · radius/ulna</option><option value="elbow">Elbow</option></select></label>
-<label>Primary radiograph<input id="file" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.dcm,.dicom"></label>
-<label id="secondaryLabel">Second view (optional)<input id="second" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.dcm,.dicom"></label>
-<div id="wristOptions"><label class="check"><input id="pediatric" type="checkbox"> Pediatric research case</label></div>
-<div id="forearmOptions" hidden><label class="check"><input id="confirmed" type="checkbox"> Fracture manually confirmed; correct paired-view order</label></div>
-<h3>Research layers</h3><label class="check"><input id="seg" type="checkbox" checked> V4 fracture-mask prediction</label><label class="check"><input id="anatomy" type="checkbox"> Optional FleXray anatomy</label>
-<button id="run" class="primary">Run inference</button><p class="micro">Files stay on this computer. No automatic storage or clinical interpretation.</p><p id="error" role="alert"></p></section>
-<section class="panel viewer"><div class="viewhead"><h2>Radiograph review</h2><span id="dimensions">No image</span></div><div class="toolbar"><button id="brush" disabled>Draw mask</button><button id="erase" disabled>Erase</button><button id="reset" disabled>Reset edits</button><button id="boxes" disabled>Boxes</button><label>Brush <input id="radius" type="range" min="2" max="40" value="8"></label><label>Mask opacity <input id="opacity" type="range" min="0" max="100" value="45"></label></div>
-<div class="canvaswrap"><div id="empty">Select a primary radiograph to begin</div><div id="stage" hidden><canvas id="imageCanvas"></canvas><canvas id="maskCanvas"></canvas><canvas id="boxCanvas"></canvas></div></div>
-<div class="secondary" id="secondaryPreview" hidden><h3>Second view</h3><img id="secondImage" alt="Second radiograph"></div><p id="editStatus" class="micro">Predicted masks are not verified boundaries.</p></section>
-<section class="panel findings"><h2>Model findings</h2><div id="findings"><p class="micro">Inference results appear here.</p></div><h3>Review notices</h3><ul id="warnings"><li>Verify all model outputs.</li></ul><button id="exportMask" disabled>Save edited mask PNG</button><button id="exportJson" disabled>Save research result JSON</button><p class="micro">Manual edits are separate from the original model prediction.</p></section>
-</div><footer>FractureIQ · Frozen V4 segmentation · Local-only research use · No clinical release</footer>
-</main>
-</body></html>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="/favicon.png" width="37" height="37" alt="">
+                <div><strong>Fracture<span>IQ</span></strong><small>RADIOGRAPH RESEARCH</small></div>
+            </div>
+            <nav aria-label="Workspace">
+                <button type="button" data-page="overview">Overview</button>
+                <button type="button" data-page="case" aria-current="page">Workbench</button>
+                <button type="button" data-page="demo">Demo cases</button>
+                <button type="button" data-page="geometry">Geometry Lab</button>
+                <button type="button" data-page="workflow">Execution trace</button>
+                <button type="button" data-page="evidence">Model evidence</button>
+            </nav>
+            <button id="presentation" type="button" aria-pressed="false">Presentation</button>
+        </aside>
+        <main>
+            <header class="top">
+                <h1 id="pageTitle" tabindex="-1">Radiograph workbench</h1>
+                <span id="status" class="status" role="status">Connecting…</span>
+            </header>
+            <p class="notice"><strong>Research use only.</strong> Verify every output. Negative results cannot exclude a fracture.</p>
+
+            <section id="page-case" class="case-grid">
+                <aside class="case-inspector" aria-label="Study inspector">
+                <details id="caseSetup" class="panel controls" open>
+                    <summary>Case setup</summary>
+                    <div id="demoSetup" hidden>
+                        <p id="demoSetupTitle"></p>
+                        <button id="leaveDemo" type="button">Use my own images</button>
+                    </div>
+                    <div class="setup-fields">
+                        <label>Region
+                            <select id="region">
+                                <option value="wrist">Wrist</option>
+                                <option value="forearm">Forearm · radius/ulna</option>
+                                <option value="elbow">Elbow</option>
+                            </select>
+                        </label>
+                        <label>Primary radiograph
+                            <input id="file" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.dcm,.dicom">
+                        </label>
+                        <label>Second view <span class="muted">(optional)</span>
+                            <input id="second" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.dcm,.dicom">
+                        </label>
+                        <label class="check"><input id="split" type="checkbox"> Split a confirmed side-by-side image at its midpoint</label>
+                        <div id="wristOptions">
+                            <label class="check"><input id="pediatric" type="checkbox"> Confirm pediatric research case</label>
+                            <p id="eligibility" class="hint"></p>
+                        </div>
+                        <div id="forearmOptions" hidden>
+                            <label class="check"><input id="confirmed" type="checkbox"> Confirm fracture and ordered views</label>
+                        </div>
+                        <fieldset>
+                            <legend>Inference options</legend>
+                            <label class="check"><input id="seg" type="checkbox" checked> V4 fracture segmentation</label>
+                            <label class="check"><input id="anatomy" type="checkbox"> FleXray bone masks</label>
+                            <label class="check"><input id="intermediates" type="checkbox" checked> Stage previews</label>
+                        </fieldset>
+                    </div>
+                </details>
+                <section class="panel findings" aria-labelledby="findingsTitle">
+                    <h2 id="findingsTitle">Model findings</h2>
+                    <div id="findings"><p class="hint">Run inference to see model outputs.</p></div>
+                    <div id="experimentalPanel" class="separate-output" hidden>
+                        <h3>Experimental segmentation</h3>
+                        <div id="experimentalFindings"></div>
+                    </div>
+                    <div id="referencePanel" class="separate-output" hidden>
+                        <h3>Publisher reference</h3>
+                        <p id="referenceLabel"></p>
+                        <p id="referenceDetail" class="hint"></p>
+                    </div>
+                    <details id="warningsPanel" hidden>
+                        <summary>Review notes</summary>
+                        <ul id="warnings"></ul>
+                    </details>
+                    <div class="study-actions">
+                        <button id="openGeometry" type="button" disabled>Open view in Geometry Lab</button>
+                        <button type="button" data-go="workflow">View execution trace →</button>
+                    </div>
+                    <details class="report-export">
+                        <summary>Export research results</summary>
+                        <div class="actions">
+                            <button id="exportMask" type="button" disabled>Export reviewed PNG</button>
+                            <button id="exportJson" type="button" disabled>Export case JSON</button>
+                        </div>
+                    </details>
+                </section>
+                </aside>
+                <section class="panel viewer" aria-labelledby="reviewTitle">
+                    <div class="viewer-head">
+                        <div><h2 id="reviewTitle">Image review</h2><p id="studyIdentity" class="hint">No study loaded</p></div>
+                        <span id="dimensions" class="image-size">No image</span>
+                        <button id="run" type="button" class="primary">Run inference</button>
+                    </div>
+                    <p id="error" role="alert" hidden></p>
+                    <div id="viewTabs" class="button-row view-tabs" role="group" aria-label="Radiograph view" hidden>
+                        <button id="view0" type="button">Primary view</button>
+                        <button id="view1" type="button">Second view</button>
+                    </div>
+                    <div class="editor-tools">
+                        <div class="button-row" role="group" aria-label="Image layers">
+                            <button id="overlayLayer" type="button" aria-pressed="true">Prediction</button>
+                            <button id="originalLayer" type="button">Original</button>
+                            <button id="maskLayer" type="button" disabled>Mask only</button>
+                            <button id="inputLayer" type="button" disabled>Model input</button>
+                            <button id="referenceLayer" type="button" hidden disabled>Publisher reference</button>
+                        </div>
+                        <div class="button-row" role="group" aria-label="Viewport tools">
+                            <button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button>
+                            <output id="zoomLevel" aria-label="Zoom level">Fit</output>
+                            <button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button>
+                            <button id="zoomFit" type="button" disabled>Fit</button>
+                            <button id="pan" type="button" aria-pressed="false" disabled>Pan</button>
+                        </div>
+                    </div>
+                    <div id="viewport">
+                        <div id="empty">Choose a radiograph to preview it here.</div>
+                        <div id="stage" hidden>
+                            <canvas id="imageCanvas" aria-label="Original radiograph"></canvas>
+                            <canvas id="maskCanvas" aria-label="Fracture mask overlay"></canvas>
+                            <canvas id="boxCanvas" aria-hidden="true"></canvas>
+                            <canvas id="referenceCanvas" aria-label="Publisher reference annotation" hidden></canvas>
+                            <img id="modelInput" alt="Regional model input before normalization" hidden>
+                        </div>
+                    </div>
+                    <div class="image-legend" id="imageLegend" aria-label="Overlay legend">
+                        <span data-legend="prediction"><i class="swatch prediction"></i>Prediction boxes</span>
+                        <span data-legend="reference"><i class="swatch reference"></i>Publisher reference</span>
+                        <span data-legend="mask"><i class="swatch experimental"></i>Experimental V4 mask</span>
+                    </div>
+                    <div class="edit-bar">
+                        <div class="button-row" role="group" aria-label="Mask editing">
+                            <button id="brush" type="button" aria-pressed="true" disabled>Draw</button>
+                            <button id="erase" type="button" aria-pressed="false" disabled>Erase</button>
+                            <button id="undo" type="button" disabled>Undo</button>
+                            <button id="reset" type="button" disabled>Reset edits</button>
+                            <button id="boxes" type="button" aria-pressed="true" disabled>Boxes</button>
+                        </div>
+                        <div class="slider-row">
+                            <label>Brush <input id="radius" type="range" min="2" max="40" value="8" disabled></label>
+                            <label>Opacity <input id="opacity" type="range" min="0" max="100" value="60" disabled></label>
+                        </div>
+                    </div>
+                    <label id="v4OverlayControl" class="check hint" hidden><input id="v4Overlay" type="checkbox" checked> Show experimental V4 overlay</label>
+                    <p id="editStatus" class="hint" role="status"></p>
+                </section>
+            </section>
+
+            <section id="page-geometry" class="information" hidden>
+                <p class="notice"><strong>Projected 2D geometry for research.</strong> Review the selected shaft landmarks on the radiograph before reporting an angle.</p>
+                <div class="geometry-grid">
+                    <aside class="geometry-inspector" aria-label="Geometry inspector">
+                    <details class="panel geometry-controls" id="geo-setup" open>
+                        <summary>Image and boundaries</summary>
+                        <div class="geometry-input-fields">
+                        <label for="geo-file">Local raster (PNG, JPEG or BMP)</label>
+                        <input type="file" id="geo-file" accept="image/png,image/jpeg,image/bmp">
+                        <div class="button-row">
+                            <button id="geo-fixture" type="button">Synthetic fixture</button>
+                            <button type="button" data-go="case">AI workbench</button>
+                        </div>
+                        <p id="geo-source" class="hint">No image loaded.</p>
+                        <label for="geo-maskFile">Optional binary anatomy mask (PNG)</label>
+                        <input type="file" id="geo-maskFile" accept="image/png" disabled>
+                        <label id="geo-anatomyField" hidden>From this AI result
+                            <select id="geo-anatomy" aria-label="Experimental FleXray anatomical label" disabled></select>
+                        </label>
+                        <label for="geo-method">Boundary source</label>
+                        <select id="geo-method" disabled>
+                            <option value="edges">Sobel intensity candidates</option>
+                            <option value="mask" disabled>Supplied binary anatomy mask</option>
+                        </select>
+                        <label for="geo-q">Edge percentile <output id="geo-qValue">85%</output></label>
+                        <input id="geo-q" type="range" min="50" max="99" value="85" disabled>
+                        </div>
+                    </details>
+                    <section class="panel geometry-results" aria-label="Geometry results">
+                        <h2>Projected geometry</h2>
+                        <div class="angle-readout"><span>Reviewed axis difference</span><strong id="geo-angle">—</strong><small id="geo-angleState">Two reviewed axes required</small></div><dl>
+                            <dt>Axis A · teal</dt><dd><strong id="geo-aState">Not set</strong><small id="geo-aDetail"></small></dd>
+                            <dt>Axis B · amber</dt><dd><strong id="geo-bState">Not set</strong><small id="geo-bDetail"></small></dd>
+                            <dt>Boundary pixels</dt><dd><strong id="geo-edgeCount">—</strong><small id="geo-edgeDetail"></small></dd>
+                        </dl>
+                        <div class="geometry-visibility" role="group" aria-label="Geometry overlay visibility">
+                            <label><input id="geo-showEdges" type="checkbox" checked><i class="swatch prediction"></i>Boundary</label>
+                            <label><input id="geo-showAnatomy" type="checkbox"><i class="swatch anatomy"></i>Anatomical mask</label>
+                            <label><input id="geo-showRois" type="checkbox" checked><i class="swatch roi"></i>ROIs</label>
+                            <label><input id="geo-showAxes" type="checkbox" checked><i class="swatch axes"></i>Axes</label>
+                            <label><input id="geo-showLandmarks" type="checkbox" checked><i class="swatch landmarks"></i>Landmarks</label>
+                        </div>
+                        <p id="geo-maskProvenance" class="hint">Anatomical mask not loaded</p>
+                        <details class="report-export"><summary>Export geometry</summary>
+                        <div class="actions">
+                            <button id="geo-json" type="button" disabled>Export geometry JSON</button>
+                            <button id="geo-png" type="button" disabled>Export geometry PNG</button>
+                        </div>
+                        </details>
+                        <p class="hint">Image-plane angle · pixel coordinates</p>
+                    </section>
+                    </aside>
+                    <section class="panel geometry-viewer" aria-label="Geometry image review">
+                        <div class="viewer-head geo-head"><div><h2>Geometry workspace</h2><p id="geo-viewIdentity" class="hint">No image loaded.</p></div><span id="geo-dims" class="image-size">—</span><strong id="geo-mobileAngle" aria-label="Reviewed projected angle" hidden></strong></div>
+                        <ol id="geo-progress" class="geometry-progress" aria-label="Geometry workflow">
+                            <li data-step="boundary">Boundary</li><li data-step="axis-a">Axis A</li><li data-step="axis-b">Axis B</li><li data-step="review">Review</li><li data-step="measurement">Measurement</li>
+                        </ol>
+                        <div class="geometry-layers">
+                            <div class="button-row" role="group" aria-label="Geometry layers">
+                                <button id="geo-original" type="button" disabled>Original</button>
+                                <button id="geo-overlay" type="button" disabled>Boundary overlay</button>
+                                <button id="geo-edgeOnly" type="button" disabled>Boundary only</button>
+                            </div>
+                            <div class="geo-viewport-tools button-row" aria-label="Geometry viewport tools" role="group">
+                                <button id="geo-zoomOut" type="button" aria-label="Geometry zoom out" disabled>−</button>
+                                <button id="geo-zoomIn" type="button" aria-label="Geometry zoom in" disabled>+</button>
+                                <button id="geo-fit" type="button" disabled>Fit geometry</button>
+                                <button id="geo-pan" type="button" aria-pressed="false" disabled>Pan geometry</button>
+                            </div>
+                        </div>
+                        <div class="button-row geometry-tools" role="group" aria-label="Shaft axes">
+                            <button id="geo-compute" type="button" disabled>Extract boundaries</button>
+                            <button id="geo-roiA" type="button" disabled>Fit ROI A</button>
+                            <button id="geo-roiB" type="button" disabled>Fit ROI B</button>
+                            <button id="geo-manualA" type="button" disabled>Mark axis A</button>
+                            <button id="geo-manualB" type="button" disabled>Mark axis B</button>
+                            <button id="geo-undo" type="button" disabled>Undo</button>
+                            <button id="geo-clear" type="button" disabled>Reset axes</button>
+                        </div>
+                        <div id="geo-viewport" class="geometry-canvas">
+                            <p id="geo-empty" class="hint">Open a view from the AI workbench or choose a local raster.</p>
+                            <canvas id="geo-canvas" hidden tabindex="0" aria-label="Geometry image and landmark selection"></canvas>
+                        </div>
+                        <label for="geo-opacity" class="hint">Boundary opacity</label>
+                        <input id="geo-opacity" type="range" min="0" max="100" value="70" disabled>
+                        <p id="geo-instruction" class="hint" role="status">Ready for an image.</p>
+                        <p id="geo-error" role="alert"></p>
+                        <label class="check hint"><input id="geo-verified" type="checkbox" disabled> I checked both axes and their landmarks on this radiograph.</label>
+                    </section>
+                </div>
+                <section class="panel geometry-method" aria-label="Mathematical method">
+                    <h2>Mathematical method</h2>
+                    <div>
+                        <article><h3>Boundary extraction</h3><code>g = √(Gₓ² + Gᵧ²)</code><p>The Sobel percentile selects intensity transitions. A supplied binary anatomy mask gives the four-neighbor outline. Intensity transitions can come from overlapping bones or soft tissue.</p></article>
+                        <article><h3>Principal axis</h3><code>C = Σ (pᵢ − μ)(pᵢ − μ)ᵀ / n</code><p>Within a chosen ROI, the dominant eigenvector of C defines a candidate axis. Weak or nearly round support is rejected. Two manually placed landmarks define an alternate axis.</p></article>
+                        <article><h3>Projected separation</h3><code>θ = acos(|û · v̂|) × 180/π</code><p>The acute angle compares two undirected axes in the image plane. The review checkbox controls display and export of the angle. This yields an image-plane measurement without 3D reconstruction.</p></article>
+                    </div>
+                </section>
+            </section>
+
+            <section id="page-demo" class="information" hidden>
+                <div class="section-heading">
+                    <div><h2>Radiograph library</h2><p>Selected research cases · live inference on selection</p></div>
+                    <label>Region <select id="demoFilter"><option value="">All regions</option><option value="wrist">Wrist</option><option value="elbow">Elbow</option><option value="forearm">Forearm</option></select></label>
+                </div>
+                <p id="demoStatus" class="hint" role="status"></p>
+                <div id="demoGrid" class="demo-grid"></div>
+            </section>
+
+            <section id="page-overview" class="information" hidden>
+                <div class="intro">
+                    <h2>Review fracture model outputs in image space</h2>
+                    <p>Open a local radiograph, inspect the frozen model outputs and compare predictions with the source image. Brush edits are stored separately from the original prediction.</p>
+                    <button type="button" class="primary" data-go="case">Open workbench</button>
+                </div>
+                <section class="panel">
+                    <h2>Research scope</h2>
+                    <dl>
+                        <dt>Pediatric wrist</dt><dd>Joint fracture classification and localization with a reported patient-separated holdout.</dd>
+                        <dt>Elbow and forearm</dt><dd>Development models. Forearm subtype requires two ordered views and manually confirmed fracture.</dd>
+                        <dt>Experimental segmentation</dt><dd>V4 proposes regions and combines global, tiled and local scores. FleXray produces separate anatomical masks.</dd>
+                    </dl>
+                </section>
+            </section>
+
+            <section id="page-workflow" class="information" hidden>
+                <div class="workflow-top">
+                    <p id="traceStatus" role="status">Run a case to see the measured stages.</p>
+                    <button type="button" data-go="case">Return to workbench</button>
+                </div>
+                <div id="traceViewTabs" class="button-row" role="group" aria-label="Trace view" hidden>
+                    <button id="trace0" type="button">Primary view</button>
+                    <button id="trace1" type="button">Second view</button>
+                </div>
+                <div class="trace-grid">
+                    <section class="panel" aria-label="Measured stages">
+                        <div id="trace"></div>
+                    </section>
+                    <aside class="panel trace-preview" aria-label="Measured stage detail">
+                        <p id="traceImageTiming" class="trace-metric"></p>
+                        <h2 id="traceImageTitle">Stage previews</h2>
+                        <p id="traceImageDetail" class="hint">Select a stage with a preview to inspect the backend output.</p>
+                        <img id="traceImage" alt="" hidden>
+                    </aside>
+                </div>
+                <p class="hint">Stage timings include model loading where applicable. The trace is available after inference completes.</p>
+            </section>
+
+            <section id="page-evidence" class="information evidence" hidden>
+                <div class="section-heading"><div><h2>Research validation</h2><p>Archived evaluation cohorts and their scope</p></div></div>
+                <section class="panel">
+                    <h2>Pediatric wrist holdout</h2><p>748 radiographs · reported patient-separated evaluation</p>
+                    <dl>
+                        <dt>Classification accuracy</dt><dd>96.26%</dd>
+                        <dt>Sensitivity / specificity</dt><dd>94.69% / 98.20%</dd>
+                        <dt>AUROC</dt><dd>98.89%</dd>
+                        <dt>Detection AP50</dt><dd>80.32%</dd>
+                        <dt>Detection mAP50–95</dt><dd>34.50%</dd>
+                    </dl>
+                </section>
+                <section class="panel">
+                    <h2>Experimental V4 comparison</h2><p>51 eligible fracture-positive radiographs</p>
+                    <dl>
+                        <dt>Mean Dice</dt><dd>41.44%</dd>
+                        <dt>Mean pixel recall</dt><dd>69.14%</dd>
+                        <dt>Mean pixel precision</dt><dd>32.99%</dd>
+                        <dt>Zero Dice cases</dt><dd>15.69%</dd>
+                    </dl>
+                    <p class="hint">This cohort was used for model selection. Patient independence and generalization remain unverified.</p>
+                </section>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

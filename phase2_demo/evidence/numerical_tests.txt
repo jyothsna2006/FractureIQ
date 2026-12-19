@@ -1,0 +1,18 @@
+Known fixture angle 18.02860258961297 PCA 18.931101359265508
+✔ parallel, perpendicular, reversed and 18 degree axes (3.056756ms)
+✔ short and invalid axes rejected (0.904378ms)
+✔ ROI normalized, clipped and minimum size (1.267195ms)
+✔ uniform raster no edge candidates (3.369279ms)
+✔ step edge localized to boundary (5.869653ms)
+✔ mask outline excludes interior and includes borders (13.393871ms)
+✔ fixture PCA recovers known relative angle (85.849348ms)
+✔ isotropic and empty ROI refuse axis (0.404134ms)
+✔ invalid image dimensions and percentile rejected (0.249846ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.27997

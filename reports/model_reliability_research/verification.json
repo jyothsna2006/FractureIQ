@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "verified_85_cases": true,
+  "frozen_negative_foreground_pixels": 42308,
+  "choices": {
+    "reject_top64_0.75": {
+      "positive_cases_with_removed_zero_overlap_masks": [
+        {
+          "case": "V4-013",
+          "split": "calibration",
+          "removed_foreground_pixels": 628
+        }
+      ],
+      "retained_all_frozen_true_positive_pixels": true,
+      "unchanged_matches_iou_10_and_25": true
+    },
+    "class_keep_strong_0.50": {
+      "positive_cases_with_removed_zero_overlap_masks": [
+        {
+          "case": "V4-003",
+          "split": "calibration",
+          "removed_foreground_pixels": 1567
+        },
+        {
+          "case": "V4-013",
+          "split": "calibration",
+          "removed_foreground_pixels": 628
+        }
+      ],
+      "retained_all_frozen_true_positive_pixels": true,
+      "unchanged_matches_iou_10_and_25": true
+    }
+  },
+  "python_source_ast_checks": "passed",
+  "histogram_repeat_gpu_seconds": 22.0206038000033
+}

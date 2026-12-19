@@ -1,0 +1,121 @@
+{
+  "scope": "Post hoc exclusion of cross-partition dHash flags. Fixed original candidates; no reselection.",
+  "excluded_report_aliases": [
+    "V4-003",
+    "V4-067"
+  ],
+  "results": {
+    "calibration": {
+      "baseline": {
+        "n_positive": 18,
+        "n_negative": 24,
+        "n_lesions": 21,
+        "dice": 0.4392178339664005,
+        "iou": 0.33464064551384703,
+        "precision": 0.410635386030266,
+        "recall": 0.5649432007428232,
+        "miss": 0.2777777777777778,
+        "miss_count": 5,
+        "lesion_10": 0.6666666666666666,
+        "lesion_25": 0.6190476190476191,
+        "negative_any": 1.0,
+        "negative_area_event": 0.9583333333333334,
+        "negative_mean_area": 0.003888209722544078
+      },
+      "reject_top64_0.75": {
+        "metrics": {
+          "n_positive": 18,
+          "n_negative": 24,
+          "n_lesions": 21,
+          "dice": 0.4392178339664005,
+          "iou": 0.33464064551384703,
+          "precision": 0.410635386030266,
+          "recall": 0.5649432007428232,
+          "miss": 0.2777777777777778,
+          "miss_count": 5,
+          "lesion_10": 0.6666666666666666,
+          "lesion_25": 0.6190476190476191,
+          "negative_any": 0.6666666666666666,
+          "negative_area_event": 0.6666666666666666,
+          "negative_mean_area": 0.003183637030824546
+        },
+        "gate_failures": []
+      },
+      "class_keep_strong_0.50": {
+        "metrics": {
+          "n_positive": 18,
+          "n_negative": 24,
+          "n_lesions": 21,
+          "dice": 0.4392178339664005,
+          "iou": 0.33464064551384703,
+          "precision": 0.410635386030266,
+          "recall": 0.5649432007428232,
+          "miss": 0.2777777777777778,
+          "miss_count": 5,
+          "lesion_10": 0.6666666666666666,
+          "lesion_25": 0.6190476190476191,
+          "negative_any": 0.7083333333333334,
+          "negative_area_event": 0.7083333333333334,
+          "negative_mean_area": 0.0033299667640984978
+        },
+        "gate_failures": []
+      }
+    },
+    "review": {
+      "baseline": {
+        "n_positive": 18,
+        "n_negative": 23,
+        "n_lesions": 20,
+        "dice": 0.5029271662178733,
+        "iou": 0.37495665611736134,
+        "precision": 0.4255015659913436,
+        "recall": 0.6897433611751785,
+        "miss": 0.05555555555555555,
+        "miss_count": 1,
+        "lesion_10": 0.75,
+        "lesion_25": 0.75,
+        "negative_any": 1.0,
+        "negative_area_event": 0.9565217391304348,
+        "negative_mean_area": 0.004366992641585832
+      },
+      "reject_top64_0.75": {
+        "metrics": {
+          "n_positive": 18,
+          "n_negative": 23,
+          "n_lesions": 20,
+          "dice": 0.5029271662178733,
+          "iou": 0.37495665611736134,
+          "precision": 0.4255015659913436,
+          "recall": 0.6897433611751785,
+          "miss": 0.05555555555555555,
+          "miss_count": 1,
+          "lesion_10": 0.75,
+          "lesion_25": 0.75,
+          "negative_any": 0.8260869565217391,
+          "negative_area_event": 0.782608695652174,
+          "negative_mean_area": 0.003930689952279957
+        },
+        "gate_failures": []
+      },
+      "class_keep_strong_0.50": {
+        "metrics": {
+          "n_positive": 18,
+          "n_negative": 23,
+          "n_lesions": 20,
+          "dice": 0.5029271662178733,
+          "iou": 0.37495665611736134,
+          "precision": 0.4255015659913436,
+          "recall": 0.6897433611751785,
+          "miss": 0.05555555555555555,
+          "miss_count": 1,
+          "lesion_10": 0.75,
+          "lesion_25": 0.75,
+          "negative_any": 0.782608695652174,
+          "negative_area_event": 0.782608695652174,
+          "negative_mean_area": 0.003916570490336346
+        },
+        "gate_failures": []
+      }
+    }
+  }
+}

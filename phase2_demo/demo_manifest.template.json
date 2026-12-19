@@ -1,0 +1,4 @@
+{
+  "description": "Replace empty cases with actual permitted local dataset records. See README for case schema; no pretend cases.",
+  "cases": []
+}
