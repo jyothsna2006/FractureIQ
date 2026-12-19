@@ -37,6 +37,25 @@ let galleryLoaded = false;
 let galleryLoading = false;
 let demoLoading = false;
 
+const presentation = $('presentation');
+presentation.onclick = () => {
+    const active = document.body.classList.toggle('presentation');
+    presentation.setAttribute('aria-pressed', String(active));
+};
+
+$('demoFilter').onchange = filterGallery;
+
+function filterGallery() {
+    const region = $('demoFilter').value;
+    const cards = [...$('demoGrid').querySelectorAll('.demo-card')];
+    for (const card of cards) card.hidden = Boolean(region && card.dataset.region !== region);
+    if (cards.length) {
+        const shown = cards.filter(card => !card.hidden);
+        $('demoStatus').textContent = shown.length + ' of ' + cards.length + ' cases · ' +
+            shown.reduce((count, card) => count + Number(card.dataset.views), 0) + ' radiographs';
+    }
+}
+
 function selected() {
     return results[active];
 }
@@ -104,21 +123,28 @@ async function loadGallery() {
             button.type = 'button';
             button.className = 'demo-card';
             button.dataset.caseId = entry.id;
+            button.dataset.region = entry.region;
+            button.dataset.views = entry.views.length;
             const thumbnail = document.createElement('img');
             thumbnail.src = assetUrl(entry.views[0].thumbnail || entry.views[0].image);
             thumbnail.alt = '';
             thumbnail.loading = 'lazy';
             const content = document.createElement('span');
+            content.className = 'demo-caption';
             const title = document.createElement('strong');
             title.textContent = entry.title;
             const source = document.createElement('small');
             source.textContent = entry.id + ' · ' + entry.dataset + (entry.views.length > 1 ? ' · two views' : '');
-            content.append(title, source);
+            const reference = document.createElement('small');
+            reference.className = 'demo-ref';
+            reference.textContent = entry.case_label;
+            content.append(source, title, reference);
             button.append(thumbnail, content);
             button.onclick = () => startDemo(entry);
             $('demoGrid').append(button);
         }
         galleryLoaded = true;
+        filterGallery();
     } catch (failure) {
         $('demoStatus').textContent = failure.message;
     } finally {
@@ -152,7 +178,7 @@ async function startDemo(entry) {
         syncSetupControls();
         navigate('case');
         await runInference();
-        $('demoStatus').textContent = buttons.length + ' cases ready to run';
+        filterGallery();
     } catch (failure) {
         $('demoStatus').textContent = failure.message;
     } finally {
@@ -199,6 +225,17 @@ function updateControls() {
     $('exportMask').disabled = !hasMask || !canExport;
     $('exportJson').disabled = !canExport;
     $('openGeometry').disabled = !canExport;
+    $('page-case').dataset.image = String(imageReady);
+    $('studyIdentity').textContent = view ? (activeDemo ? activeDemo.id + ' · ' + activeDemo.dataset + ' · ' : '') + view.data.view_label :
+        activeDemo?.title || (imageReady ? 'Local radiograph' : 'No study loaded');
+    const legends = {
+        prediction: layer === 'overlay' && boxesVisible && view?.data.detector_status === 'executed',
+        reference: layer === 'reference' && view?.referenceReady,
+        mask: hasMask && (layer === 'mask' || (layer === 'overlay' && $('v4Overlay').checked))
+    };
+    for (const entry of $('imageLegend').querySelectorAll('[data-legend]')) {
+        entry.hidden = !legends[entry.dataset.legend];
+    }
     $('zoomOut').disabled = !canInspect || zoom === 1;
     $('zoomIn').disabled = !canInspect || zoom === 8;
     $('zoomFit').disabled = !canInspect || (zoom === 1 && offset.x === 0 && offset.y === 0);
@@ -324,9 +361,14 @@ async function renderReference(view, version) {
             referenceContext.putImageData(pixels, 0, 0);
         }
         const {width, height} = referenceCanvas;
-        referenceContext.strokeStyle = '#64dbfd';
-        referenceContext.lineWidth = Math.max(2, width / 270);
+        referenceContext.strokeStyle = '#f5c380';
+        const line = Math.max(3, width / 200);
         for (const [a,b,c,d] of reference.boxes || []) {
+            referenceContext.strokeStyle = '#111821';
+            referenceContext.lineWidth = line * 2;
+            referenceContext.strokeRect(a*width, b*height, (c-a)*width, (d-b)*height);
+            referenceContext.strokeStyle = '#f5c380';
+            referenceContext.lineWidth = line;
             referenceContext.strokeRect(a*width, b*height, (c-a)*width, (d-b)*height);
         }
         view.referenceReady = reference.reference_mask !== null || reference.boxes !== null;
@@ -336,14 +378,26 @@ async function renderReference(view, version) {
 }
 function drawBoxes(boxes) {
     const { width, height } = boxCanvas;
-    boxContext.strokeStyle = '#79f4de';
-    boxContext.fillStyle = '#79f4de';
-    boxContext.lineWidth = Math.max(1, width / 350);
-    boxContext.font = Math.max(10, width / 45) + 'px system-ui';
+    const line = Math.max(3, width / 200);
+    const textSize = Math.max(16, width / 40);
+    boxContext.font = '650 ' + textSize + 'px system-ui';
+    boxContext.lineJoin = 'round';
     for (const candidate of boxes) {
         const [x0, y0, x1, y1] = candidate.box;
-        boxContext.strokeRect(x0 * width, y0 * height, (x1 - x0) * width, (y1 - y0) * height);
-        boxContext.fillText(candidate.score.toFixed(2), x0 * width, Math.max(12, y0 * height - 3));
+        const rectangle = [x0 * width, y0 * height, (x1 - x0) * width, (y1 - y0) * height];
+        boxContext.strokeStyle = '#111821';
+        boxContext.lineWidth = line * 2;
+        boxContext.strokeRect(...rectangle);
+        boxContext.strokeStyle = '#83e3ed';
+        boxContext.lineWidth = line;
+        boxContext.strokeRect(...rectangle);
+        const label = candidate.score.toFixed(2);
+        const x = Math.min(rectangle[0], width - boxContext.measureText(label).width - 6);
+        const y = Math.max(textSize + 2, rectangle[1] - 4);
+        boxContext.fillStyle = '#111821';
+        boxContext.fillRect(x, y-textSize, boxContext.measureText(label).width + 6, textSize + 3);
+        boxContext.fillStyle = '#b4f6ff';
+        boxContext.fillText(label, x+3, y);
     }
 }
 
@@ -526,7 +580,10 @@ function setTracePreview(stageInfo) {
     const preview = $('traceImage');
     preview.hidden = !stageInfo?.preview_png;
     $('traceImageTitle').textContent = stageInfo?.stage || 'Stage previews';
-    $('traceImageDetail').textContent = stageInfo?.detail || 'Select a stage with a preview to inspect the backend output.';
+    $('traceImageDetail').textContent = stageInfo?.detail || 'Select a stage to inspect its measured work.';
+    $('traceImageTiming').textContent = stageInfo?.status === 'completed' ?
+        stageInfo.elapsed_ms.toFixed(1) + ' ms measured' :
+        stageInfo ? (stageInfo.status === 'shared' ? 'Shared with primary view' : 'Skipped for this view') : '';
     if (stageInfo?.preview_png) {
         preview.src = pngUrl(stageInfo.preview_png);
         preview.alt = stageInfo.stage + ' output';
@@ -544,28 +601,24 @@ function showTrace(data) {
     for (const entry of data.pipeline) {
         const row = document.createElement('div');
         row.className = 'trace-row';
-        const name = document.createElement(entry.preview_png ? 'button' : 'strong');
+        const name = document.createElement('button');
         name.textContent = entry.stage;
-        if (entry.preview_png) {
-            name.type = 'button';
-            name.onclick = () => {
-                for (const button of $('trace').querySelectorAll('button')) button.setAttribute('aria-pressed', String(button === name));
-                setTracePreview(entry);
-            };
-            if (!first) first = name;
-        }
+        name.type = 'button';
+        name.setAttribute('aria-pressed','false');
+        name.onclick = () => {
+            for (const button of $('trace').querySelectorAll('button')) button.setAttribute('aria-pressed', String(button === name));
+            setTracePreview(entry);
+        };
+        if (entry.preview_png && !first) first = name;
         const status = document.createElement('span');
         status.className = 'trace-state ' + entry.status;
         status.textContent = entry.status === 'completed' ? entry.elapsed_ms.toFixed(1) + ' ms' : entry.status === 'shared' ? 'Shared' : 'Skipped';
         if (entry.status === 'completed') time += entry.elapsed_ms;
-        const detail = document.createElement('p');
-        detail.className = 'hint';
-        detail.textContent = entry.detail;
-        row.append(name, status, detail);
+        row.append(name, status);
         $('trace').append(row);
     }
     $('traceStatus').textContent = (time / 1000).toFixed(2) + ' s measured across recorded stages';
-    first?.click();
+    (first || $('trace').querySelector('button'))?.click();
 }
 
 function syncTabs() {
@@ -677,9 +730,9 @@ async function runInference() {
             reference: activeDemo?.views[index], reviewed: null, history: []
         }));
         await showView(0);
-        if (mobile.matches && imageReady) {
+        if (imageReady) {
             $('caseSetup').open = false;
-            if (!$('page-case').hidden) $('reviewTitle').scrollIntoView({ block: 'nearest' });
+            if (mobile.matches && !$('page-case').hidden) $('reviewTitle').scrollIntoView({ block: 'nearest' });
         }
     } catch (failure) {
         error(failure.message);

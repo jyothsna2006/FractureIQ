@@ -25,6 +25,70 @@
     let elapsed = null;
     let anatomicalMasks = {};
     let decoding = false;
+    const viewport = $('viewport');
+    let zoom = 1;
+    let offset = {x:0,y:0};
+    let panMode = false;
+    let drag = null;
+    let anatomyDisplay = null;
+
+    function placeCanvas() {
+        if (!viewport || !image || !viewport.clientWidth) return;
+        const fit = Math.min(viewport.clientWidth / canvas.width, viewport.clientHeight / canvas.height);
+        const width = canvas.width * fit * zoom;
+        const height = canvas.height * fit * zoom;
+        const clamp = (v, bound) => Math.max(-bound, Math.min(bound, v));
+        offset.x = clamp(offset.x, Math.max(0, (width - viewport.clientWidth) / 2));
+        offset.y = clamp(offset.y, Math.max(0, (height - viewport.clientHeight) / 2));
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        canvas.style.transform = 'translate(calc(-50% + ' + offset.x + 'px), calc(-50% + ' + offset.y + 'px))';
+    }
+
+    function resetViewport() {
+        zoom = 1;
+        offset = {x:0,y:0};
+        panMode = false;
+        drag = null;
+        placeCanvas();
+    }
+
+    function setZoom(value) {
+        zoom = Math.min(8, Math.max(1, value));
+        if (zoom === 1) resetViewport();
+        placeCanvas();
+        updateAvailability();
+    }
+
+    if (viewport) {
+        new ResizeObserver(placeCanvas).observe(viewport);
+        $('zoomOut').onclick = () => setZoom(zoom / 1.5);
+        $('zoomIn').onclick = () => setZoom(zoom * 1.5);
+        $('fit').onclick = () => setZoom(1);
+        $('pan').onclick = () => {
+            panMode = !panMode;
+            if (panMode) cancelSelection();
+            update();
+        };
+        viewport.addEventListener('pointerdown', event => {
+            if (!panMode || event.target.closest('button') || event.button !== 0 || drag) return;
+            drag = {id:event.pointerId, x:event.clientX-offset.x, y:event.clientY-offset.y};
+            viewport.setPointerCapture(event.pointerId);
+            updateAvailability();
+        });
+        viewport.addEventListener('pointermove', event => {
+            if (event.pointerId !== drag?.id) return;
+            offset = {x:event.clientX-drag.x,y:event.clientY-drag.y};
+            placeCanvas();
+        });
+        for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+            viewport.addEventListener(type, event => {
+                if (event.pointerId !== drag?.id) return;
+                drag = null;
+                updateAvailability();
+            });
+        }
+    }
 
     function error(value = '') {
         $('error').textContent = value instanceof Error ? value.message : value;
@@ -58,6 +122,18 @@
         $('undo').disabled = !available || !history.length;
         $('verified').disabled = !available || !(axes.A && axes.B) || !!action;
         if (maskOptions) maskOptions.disabled = !available || !Object.keys(anatomicalMasks).length;
+        if (viewport) {
+            $('zoomOut').disabled = $('fit').disabled = !available || zoom === 1;
+            $('zoomIn').disabled = !available || zoom === 8;
+            $('pan').disabled = !available || zoom === 1;
+            $('pan').setAttribute('aria-pressed',String(panMode));
+            if (panMode) viewport.dataset.pan = drag ? 'active' : 'ready';
+            else delete viewport.dataset.pan;
+            $('showEdges').disabled = !available || !boundary;
+            $('showAnatomy').disabled = !available || !mask;
+            $('showRois').disabled = !available || !(axes.A?.roi || axes.B?.roi);
+            $('showAxes').disabled = $('showLandmarks').disabled = !available || !(axes.A || axes.B);
+        }
     }
 
     function initialize(data, width, height, info, anatomy = {}) {
@@ -72,6 +148,7 @@
         anatomicalMasks = anatomy;
         maskRevision++;
         mask = maskSource = boundary = boundaryOverlay = support = elapsed = null;
+        anatomyDisplay = null;
         resetAxes();
         $('maskFile').value = '';
         $('method').value = 'edges';
@@ -92,7 +169,12 @@
         layer = 'original';
         error();
         message('Extract boundaries for PCA, or select two landmarks per axis.');
-        if (integrated && info.type === 'workbench_view' && matchMedia('(max-width: 620px)').matches) $('setup').open = false;
+        if (integrated) {
+            $('setup').open = false;
+            $('showAnatomy').checked = false;
+            for (const id of ['showEdges','showRois','showAxes','showLandmarks']) $(id).checked = true;
+        }
+        resetViewport();
         update();
     }
 
@@ -101,6 +183,7 @@
         maskRevision++;
         image = gray = mask = maskSource = boundary = boundaryOverlay = support = elapsed = source = null;
         anatomicalMasks = {};
+        anatomyDisplay = null;
         decoding = false;
         resetAxes();
         canvas.width = canvas.height = 1;
@@ -113,6 +196,8 @@
         if (maskOptions) $('anatomyField').hidden = true;
         error();
         message('Ready for an image.');
+        if (integrated) $('setup').open = true;
+        resetViewport();
         update();
     }
 
@@ -251,9 +336,12 @@
             }
             mask = binaryMask(raster);
             maskSource = label;
+            anatomyDisplay = null;
+            if (integrated) $('showAnatomy').checked = true;
             $('method').options[1].disabled = false;
             $('method').value = 'mask';
             compute();
+            if (integrated) $('setup').open = false;
         } catch (failure) {
             if (version !== generation || token !== maskRevision) return;
             error(failure);
@@ -309,19 +397,7 @@
                 support = boundary.binary;
             }
             elapsed = performance.now() - start;
-            const pixels = new ImageData(canvas.width, canvas.height);
-            for (let i = 0; i < boundary.binary.length; i++) {
-                if (!boundary.binary[i]) continue;
-                const p = 4*i;
-                pixels.data[p] = 90;
-                pixels.data[p+1] = 225;
-                pixels.data[p+2] = 241;
-                pixels.data[p+3] = 255;
-            }
-            boundaryOverlay = document.createElement('canvas');
-            boundaryOverlay.width = canvas.width;
-            boundaryOverlay.height = canvas.height;
-            boundaryOverlay.getContext('2d').putImageData(pixels,0,0);
+            boundaryOverlay = colorLayer(boundary.binary, [90,225,241]);
             layer = 'overlay';
             message(boundary.kept ? 'Use Fit ROI A or B, then select opposite corners of a shaft region.' : 'No boundary candidates. Try manual landmarks or another image.');
             update();
@@ -336,10 +412,31 @@
         update();
     };
     $('opacity').oninput = draw;
+    if (integrated) {
+        for (const id of ['showEdges','showAnatomy','showRois','showAxes','showLandmarks']) $(id).onchange = draw;
+    }
+
+    function colorLayer(binary, color) {
+        const pixels = new ImageData(canvas.width, canvas.height);
+        for (let i = 0; i < binary.length; i++) {
+            if (!binary[i]) continue;
+            const p = 4*i;
+            pixels.data[p] = color[0];
+            pixels.data[p+1] = color[1];
+            pixels.data[p+2] = color[2];
+            pixels.data[p+3] = 255;
+        }
+        const overlay = document.createElement('canvas');
+        overlay.width = canvas.width;
+        overlay.height = canvas.height;
+        overlay.getContext('2d').putImageData(pixels,0,0);
+        return overlay;
+    }
 
     function start(which, kind) {
         if (!image || decoding || (kind === 'roi' && !support)) return;
         error();
+        panMode = false;
         cancelSelection();
         action = { which, kind };
         if (layer === 'original') layer = 'overlay';
@@ -361,7 +458,7 @@
     }
 
     canvas.onclick = event => {
-        if (!action || decoding) return;
+        if (!action || decoding || panMode) return;
         const point = coordinate(event);
         if (!pending) {
             pending = point;
@@ -388,7 +485,8 @@
             message('Axis stored. Inspect both axes before confirming review.');
             update();
         } catch (failure) {
-            error(failure);
+            error(integrated && action.kind === 'roi' ?
+                failure.message + ' Try a tighter shaft ROI or place two manual landmarks.' : failure);
             pending = null;
             message('Select the first point again.');
             draw();
@@ -424,20 +522,27 @@
         const scale = Math.max(1, canvas.width/440);
         ctx.strokeStyle = ctx.fillStyle = color;
         ctx.lineWidth = 2*scale;
-        if (axis.roi) {
+        if (axis.roi && (!integrated || $('showRois').checked)) {
             const {x0,y0,x1,y1} = axis.roi;
+            if (integrated) ctx.strokeStyle = '#a2b3c5';
             ctx.setLineDash([5*scale,4*scale]);
             ctx.strokeRect(x0,y0,x1-x0,y1-y0);
             ctx.setLineDash([]);
+            ctx.strokeStyle = color;
         }
-        ctx.beginPath();
-        ctx.moveTo(...axis.points[0]);
-        ctx.lineTo(...axis.points[1]);
-        ctx.stroke();
-        for (const point of axis.points) {
+        if (!integrated || $('showAxes').checked) {
             ctx.beginPath();
-            ctx.arc(...point,3*scale,0,Math.PI*2);
-            ctx.fill();
+            ctx.moveTo(...axis.points[0]);
+            ctx.lineTo(...axis.points[1]);
+            ctx.stroke();
+        }
+        if (!integrated || $('showLandmarks').checked) {
+            if (integrated) ctx.fillStyle = '#f1f6fb';
+            for (const point of axis.points) {
+                ctx.beginPath();
+                ctx.arc(...point,3*scale,0,Math.PI*2);
+                ctx.fill();
+            }
         }
     }
 
@@ -450,7 +555,13 @@
             ctx.putImageData(image,0,0);
         }
         if (layer === 'original') return;
-        if (boundaryOverlay) {
+        if (integrated && mask && $('showAnatomy').checked) {
+            anatomyDisplay ||= colorLayer(mask,[195,167,255]);
+            ctx.globalAlpha = Number($('opacity').value)/280;
+            ctx.drawImage(anatomyDisplay,0,0);
+            ctx.globalAlpha = 1;
+        }
+        if (boundaryOverlay && (!integrated || $('showEdges').checked)) {
             ctx.globalAlpha = Number($('opacity').value)/100;
             ctx.drawImage(boundaryOverlay,0,0);
             ctx.globalAlpha = 1;
@@ -493,6 +604,19 @@
         $('edgeCount').textContent = boundary ? boundary.kept.toLocaleString() + ' px' : '—';
         $('edgeDetail').textContent = boundary ? ('threshold' in boundary ? 'Sobel threshold ' + (boundary.threshold ?? 'none') :
             maskSource) + ' · ' + elapsed.toFixed(1) + ' ms' : 'No boundary computation yet';
+        if (integrated) {
+            $('viewIdentity').textContent = source ? (source.type === 'workbench_view' ? 'Transferred · ' : '') + source.label : 'No image loaded.';
+            $('maskProvenance').textContent = maskSource || 'Anatomical mask not loaded';
+            $('mobileAngle').hidden = angle === null;
+            $('mobileAngle').textContent = angle === null ? '' : angle.toFixed(2) + '°';
+            const complete = [Boolean(boundary || axes.A || axes.B),!!axes.A,!!axes.B,angle !== null,angle !== null];
+            const firstIncomplete = complete.indexOf(false);
+            for (const [index, step] of [...$('progress').children].entries()) {
+                step.dataset.complete = String(complete[index]);
+                if (index === (firstIncomplete === -1 ? 4 : firstIncomplete)) step.setAttribute('aria-current','step');
+                else step.removeAttribute('aria-current');
+            }
+        }
         draw();
     }
 

@@ -25,7 +25,7 @@
                 <button type="button" data-page="workflow">Execution trace</button>
                 <button type="button" data-page="evidence">Model evidence</button>
             </nav>
-            <small class="sidebar-foot">Local research workspace</small>
+            <button id="presentation" type="button" aria-pressed="false">Presentation</button>
         </aside>
         <main>
             <header class="top">
@@ -35,6 +35,7 @@
             <p class="notice"><strong>Research use only.</strong> Verify every output. Negative results cannot exclude a fracture.</p>
 
             <section id="page-case" class="case-grid">
+                <aside class="case-inspector" aria-label="Study inspector">
                 <details id="caseSetup" class="panel controls" open>
                     <summary>Case setup</summary>
                     <div id="demoSetup" hidden>
@@ -71,9 +72,39 @@
                         </fieldset>
                     </div>
                 </details>
+                <section class="panel findings" aria-labelledby="findingsTitle">
+                    <h2 id="findingsTitle">Model findings</h2>
+                    <div id="findings"><p class="hint">Run inference to see model outputs.</p></div>
+                    <div id="experimentalPanel" class="separate-output" hidden>
+                        <h3>Experimental segmentation</h3>
+                        <div id="experimentalFindings"></div>
+                    </div>
+                    <div id="referencePanel" class="separate-output" hidden>
+                        <h3>Publisher reference</h3>
+                        <p id="referenceLabel"></p>
+                        <p id="referenceDetail" class="hint"></p>
+                    </div>
+                    <details id="warningsPanel" hidden>
+                        <summary>Review notes</summary>
+                        <ul id="warnings"></ul>
+                    </details>
+                    <div class="study-actions">
+                        <button id="openGeometry" type="button" disabled>Open view in Geometry Lab</button>
+                        <button type="button" data-go="workflow">View execution trace →</button>
+                    </div>
+                    <details class="report-export">
+                        <summary>Export research results</summary>
+                        <div class="actions">
+                            <button id="exportMask" type="button" disabled>Export reviewed PNG</button>
+                            <button id="exportJson" type="button" disabled>Export case JSON</button>
+                        </div>
+                    </details>
+                </section>
+                </aside>
                 <section class="panel viewer" aria-labelledby="reviewTitle">
                     <div class="viewer-head">
-                        <div><h2 id="reviewTitle">Image review</h2><div id="dimensions" class="hint">No image</div></div>
+                        <div><h2 id="reviewTitle">Image review</h2><p id="studyIdentity" class="hint">No study loaded</p></div>
+                        <span id="dimensions" class="image-size">No image</span>
                         <button id="run" type="button" class="primary">Run inference</button>
                     </div>
                     <p id="error" role="alert" hidden></p>
@@ -83,11 +114,11 @@
                     </div>
                     <div class="editor-tools">
                         <div class="button-row" role="group" aria-label="Image layers">
-                            <button id="overlayLayer" type="button" aria-pressed="true">Overlay</button>
+                            <button id="overlayLayer" type="button" aria-pressed="true">Prediction</button>
                             <button id="originalLayer" type="button">Original</button>
                             <button id="maskLayer" type="button" disabled>Mask only</button>
                             <button id="inputLayer" type="button" disabled>Model input</button>
-                            <button id="referenceLayer" type="button" hidden disabled>Reference</button>
+                            <button id="referenceLayer" type="button" hidden disabled>Publisher reference</button>
                         </div>
                         <div class="button-row" role="group" aria-label="Viewport tools">
                             <button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button>
@@ -107,6 +138,11 @@
                             <img id="modelInput" alt="Regional model input before normalization" hidden>
                         </div>
                     </div>
+                    <div class="image-legend" id="imageLegend" aria-label="Overlay legend">
+                        <span data-legend="prediction"><i class="swatch prediction"></i>Prediction boxes</span>
+                        <span data-legend="reference"><i class="swatch reference"></i>Publisher reference</span>
+                        <span data-legend="mask"><i class="swatch experimental"></i>Experimental V4 mask</span>
+                    </div>
                     <div class="edit-bar">
                         <div class="button-row" role="group" aria-label="Mask editing">
                             <button id="brush" type="button" aria-pressed="true" disabled>Draw</button>
@@ -123,34 +159,12 @@
                     <label id="v4OverlayControl" class="check hint" hidden><input id="v4Overlay" type="checkbox" checked> Show experimental V4 overlay</label>
                     <p id="editStatus" class="hint" role="status"></p>
                 </section>
-                <section class="panel findings" aria-labelledby="findingsTitle">
-                    <h2 id="findingsTitle">Model findings</h2>
-                    <div id="findings"><p class="hint">Run inference to see model outputs.</p></div>
-                    <div id="experimentalPanel" class="separate-output" hidden>
-                        <h3>Experimental segmentation</h3>
-                        <div id="experimentalFindings"></div>
-                    </div>
-                    <div id="referencePanel" class="separate-output" hidden>
-                        <h3>Publisher reference</h3>
-                        <p id="referenceLabel"></p>
-                        <p id="referenceDetail" class="hint"></p>
-                    </div>
-                    <details id="warningsPanel" hidden>
-                        <summary>Review notes</summary>
-                        <ul id="warnings"></ul>
-                    </details>
-                    <div class="actions">
-                        <button id="exportMask" type="button" disabled>Export reviewed PNG</button>
-                        <button id="exportJson" type="button" disabled>Export case JSON</button>
-                        <button id="openGeometry" type="button" disabled>Open view in Geometry Lab</button>
-                        <button type="button" data-go="workflow">View execution trace →</button>
-                    </div>
-                </section>
             </section>
 
             <section id="page-geometry" class="information" hidden>
                 <p class="notice"><strong>Projected 2D geometry for research.</strong> Review the selected shaft landmarks on the radiograph before reporting an angle.</p>
                 <div class="geometry-grid">
+                    <aside class="geometry-inspector" aria-label="Geometry inspector">
                     <details class="panel geometry-controls" id="geo-setup" open>
                         <summary>Image and boundaries</summary>
                         <div class="geometry-input-fields">
@@ -175,12 +189,47 @@
                         <input id="geo-q" type="range" min="50" max="99" value="85" disabled>
                         </div>
                     </details>
+                    <section class="panel geometry-results" aria-label="Geometry results">
+                        <h2>Projected geometry</h2>
+                        <div class="angle-readout"><span>Reviewed axis difference</span><strong id="geo-angle">—</strong><small id="geo-angleState">Two reviewed axes required</small></div><dl>
+                            <dt>Axis A · teal</dt><dd><strong id="geo-aState">Not set</strong><small id="geo-aDetail"></small></dd>
+                            <dt>Axis B · amber</dt><dd><strong id="geo-bState">Not set</strong><small id="geo-bDetail"></small></dd>
+                            <dt>Boundary pixels</dt><dd><strong id="geo-edgeCount">—</strong><small id="geo-edgeDetail"></small></dd>
+                        </dl>
+                        <div class="geometry-visibility" role="group" aria-label="Geometry overlay visibility">
+                            <label><input id="geo-showEdges" type="checkbox" checked><i class="swatch prediction"></i>Boundary</label>
+                            <label><input id="geo-showAnatomy" type="checkbox"><i class="swatch anatomy"></i>Anatomical mask</label>
+                            <label><input id="geo-showRois" type="checkbox" checked><i class="swatch roi"></i>ROIs</label>
+                            <label><input id="geo-showAxes" type="checkbox" checked><i class="swatch axes"></i>Axes</label>
+                            <label><input id="geo-showLandmarks" type="checkbox" checked><i class="swatch landmarks"></i>Landmarks</label>
+                        </div>
+                        <p id="geo-maskProvenance" class="hint">Anatomical mask not loaded</p>
+                        <details class="report-export"><summary>Export geometry</summary>
+                        <div class="actions">
+                            <button id="geo-json" type="button" disabled>Export geometry JSON</button>
+                            <button id="geo-png" type="button" disabled>Export geometry PNG</button>
+                        </div>
+                        </details>
+                        <p class="hint">Image-plane angle · pixel coordinates</p>
+                    </section>
+                    </aside>
                     <section class="panel geometry-viewer" aria-label="Geometry image review">
-                        <div class="viewer-head"><h2>Image review</h2><span id="geo-dims" class="hint">—</span></div>
-                        <div class="button-row geometry-layers" role="group" aria-label="Geometry layers">
-                            <button id="geo-original" type="button" disabled>Original</button>
-                            <button id="geo-overlay" type="button" disabled>Boundary overlay</button>
-                            <button id="geo-edgeOnly" type="button" disabled>Boundary only</button>
+                        <div class="viewer-head geo-head"><div><h2>Geometry workspace</h2><p id="geo-viewIdentity" class="hint">No image loaded.</p></div><span id="geo-dims" class="image-size">—</span><strong id="geo-mobileAngle" aria-label="Reviewed projected angle" hidden></strong></div>
+                        <ol id="geo-progress" class="geometry-progress" aria-label="Geometry workflow">
+                            <li data-step="boundary">Boundary</li><li data-step="axis-a">Axis A</li><li data-step="axis-b">Axis B</li><li data-step="review">Review</li><li data-step="measurement">Measurement</li>
+                        </ol>
+                        <div class="geometry-layers">
+                            <div class="button-row" role="group" aria-label="Geometry layers">
+                                <button id="geo-original" type="button" disabled>Original</button>
+                                <button id="geo-overlay" type="button" disabled>Boundary overlay</button>
+                                <button id="geo-edgeOnly" type="button" disabled>Boundary only</button>
+                            </div>
+                            <div class="geo-viewport-tools button-row" aria-label="Geometry viewport tools" role="group">
+                                <button id="geo-zoomOut" type="button" aria-label="Geometry zoom out" disabled>−</button>
+                                <button id="geo-zoomIn" type="button" aria-label="Geometry zoom in" disabled>+</button>
+                                <button id="geo-fit" type="button" disabled>Fit geometry</button>
+                                <button id="geo-pan" type="button" aria-pressed="false" disabled>Pan geometry</button>
+                            </div>
                         </div>
                         <div class="button-row geometry-tools" role="group" aria-label="Shaft axes">
                             <button id="geo-compute" type="button" disabled>Extract boundaries</button>
@@ -191,7 +240,7 @@
                             <button id="geo-undo" type="button" disabled>Undo</button>
                             <button id="geo-clear" type="button" disabled>Reset axes</button>
                         </div>
-                        <div class="geometry-canvas">
+                        <div id="geo-viewport" class="geometry-canvas">
                             <p id="geo-empty" class="hint">Open a view from the AI workbench or choose a local raster.</p>
                             <canvas id="geo-canvas" hidden tabindex="0" aria-label="Geometry image and landmark selection"></canvas>
                         </div>
@@ -200,20 +249,6 @@
                         <p id="geo-instruction" class="hint" role="status">Ready for an image.</p>
                         <p id="geo-error" role="alert"></p>
                         <label class="check hint"><input id="geo-verified" type="checkbox" disabled> I checked both axes and their landmarks on this radiograph.</label>
-                    </section>
-                    <section class="panel geometry-results" aria-label="Geometry results">
-                        <h2>Projected geometry</h2>
-                        <dl>
-                            <dt>Reviewed axis difference</dt><dd><strong id="geo-angle">—</strong><small id="geo-angleState">Two reviewed axes required</small></dd>
-                            <dt>Axis A · teal</dt><dd><strong id="geo-aState">Not set</strong><small id="geo-aDetail"></small></dd>
-                            <dt>Axis B · amber</dt><dd><strong id="geo-bState">Not set</strong><small id="geo-bDetail"></small></dd>
-                            <dt>Boundary pixels</dt><dd><strong id="geo-edgeCount">—</strong><small id="geo-edgeDetail"></small></dd>
-                        </dl>
-                        <div class="actions">
-                            <button id="geo-json" type="button" disabled>Export geometry JSON</button>
-                            <button id="geo-png" type="button" disabled>Export geometry PNG</button>
-                        </div>
-                        <p class="hint">Pixel coordinates. No physical calibration.</p>
                     </section>
                 </div>
                 <section class="panel geometry-method" aria-label="Mathematical method">
@@ -227,10 +262,10 @@
             </section>
 
             <section id="page-demo" class="information" hidden>
-                <section class="panel">
-                    <h2>Review cases</h2>
-                    <p>Every selection runs the local frozen models. Publisher references are separate from predictions. These selected examples illustrate behavior on individual cases.</p>
-                </section>
+                <div class="section-heading">
+                    <div><h2>Radiograph library</h2><p>Selected research cases · live inference on selection</p></div>
+                    <label>Region <select id="demoFilter"><option value="">All regions</option><option value="wrist">Wrist</option><option value="elbow">Elbow</option><option value="forearm">Forearm</option></select></label>
+                </div>
                 <p id="demoStatus" class="hint" role="status"></p>
                 <div id="demoGrid" class="demo-grid"></div>
             </section>
@@ -264,7 +299,8 @@
                     <section class="panel" aria-label="Measured stages">
                         <div id="trace"></div>
                     </section>
-                    <aside class="panel trace-preview" aria-label="Intermediate output">
+                    <aside class="panel trace-preview" aria-label="Measured stage detail">
+                        <p id="traceImageTiming" class="trace-metric"></p>
                         <h2 id="traceImageTitle">Stage previews</h2>
                         <p id="traceImageDetail" class="hint">Select a stage with a preview to inspect the backend output.</p>
                         <img id="traceImage" alt="" hidden>
@@ -274,6 +310,7 @@
             </section>
 
             <section id="page-evidence" class="information evidence" hidden>
+                <div class="section-heading"><div><h2>Research validation</h2><p>Archived evaluation cohorts and their scope</p></div></div>
                 <section class="panel">
                     <h2>Pediatric wrist holdout</h2><p>748 radiographs · reported patient-separated evaluation</p>
                     <dl>
@@ -285,7 +322,7 @@
                     </dl>
                 </section>
                 <section class="panel">
-                    <h2>V4 comparative segmentation</h2><p>51 eligible fracture-positive radiographs</p>
+                    <h2>Experimental V4 comparison</h2><p>51 eligible fracture-positive radiographs</p>
                     <dl>
                         <dt>Mean Dice</dt><dd>41.44%</dd>
                         <dt>Mean pixel recall</dt><dd>69.14%</dd>
