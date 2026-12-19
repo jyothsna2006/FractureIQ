@@ -1,6 +1,7 @@
 """Frozen FractureIQ research inference. No training or clinical decisions."""
 from pathlib import Path
 import hashlib,json,math,threading
+from time import perf_counter
 import numpy as np
 from PIL import Image
 import torch
@@ -52,7 +53,13 @@ class Engine:
             result.append({'box':box,'score':float(scores[j])})
         return result
     @torch.inference_mode()
-    def segment(self,im,return_reference=False):
+    def segment(self,im,return_reference=False,trace=None):
+        started=perf_counter()
+        def step(name,detail):
+            nonlocal started
+            now=perf_counter()
+            if trace is not None:trace.append({'stage':name,'status':'completed','detail':detail,'elapsed_ms':round((now-started)*1000,2)})
+            started=now
         im=valid_image(im)
         # Exact V4 inference recipe: native 1536 canvas for proposed ROI;
         # original staged image first downscaled to 768 before global/tile transform.
@@ -60,6 +67,7 @@ class Engine:
         native=Image.new('L',(1536,1536));native.paste(im.resize((nw,nh),Image.Resampling.LANCZOS),((1536-nw)//2,(1536-nh)//2))
         staged=im.copy();staged.thumbnail((768,768),Image.Resampling.LANCZOS)
         x,geom=transform(staged,768)
+        step('V4 canvas preparation','1536 px ROI canvas; 768 px global/tile canvas')
         det=self.load('v4_proposal_detector')
         pred=det(v4.norm(native,512)[None].to(self.device))
         bs=pred['boxes'][0].float().cpu().numpy();scores=pred['obj'][0].float().sigmoid().cpu().numpy();keep=[]
@@ -71,6 +79,7 @@ class Engine:
             keep.append((b,float(scores[j])))
             if len(keep)==3:break
         rects=[v4.region(b) for b,s in keep]
+        step('V4 region proposals',f'{len(rects)} internal proposals; not display detections')
         glob=self.load('v4_global');tile=self.load('v4_tile');roi=self.load('v4_roi')
         small=F.interpolate(x[None],size=(512,512),mode='bilinear',align_corners=False)
         gp=F.interpolate(v4.segforward(glob,small.to(self.device)).sigmoid()[:,None],size=(768,768),mode='bilinear',align_corners=False)[0,0].cpu()
@@ -82,6 +91,7 @@ class Engine:
         total=torch.zeros(768,768);denom=torch.zeros_like(total)
         for (a,b),q in zip(pos,pp):total[a:a+384,b:b+384]+=q*weight;denom[a:a+384,b:b+384]+=weight
         z=(gp+total/denom.clamp_min(1e-6))*.5
+        step('Global and tiled segmentation','512 px global prediction; nine overlapping 384 px tiles; equal blend')
         local=torch.zeros_like(z);seen=torch.zeros_like(z,dtype=torch.bool)
         if rects:
             xs=torch.stack([v4.norm(native.crop(rect),512) for rect in rects])
@@ -90,11 +100,14 @@ class Engine:
                 a,b,c,d=a//2,b//2,(c+1)//2,(d+1)//2
                 q=F.interpolate(p[None,None],size=(d-b,c-a),mode='bilinear',align_corners=False)[0,0]
                 local[b:d,a:c]=torch.maximum(local[b:d,a:c],q);seen[b:d,a:c]=True
+        step('ROI refinement',f'{len(rects)} local crops processed')
         fused=torch.where(seen,.65*local+.35*z,z)
         assert torch.isfinite(fused).all()
         if return_reference:return fused,geom
         a,b,nw,nh,_,_=geom
-        return inverse_mask(fused,(a,b,nw,nh,w,h))
+        restored=inverse_mask(fused,(a,b,nw,nh,w,h))
+        step('Fusion and coordinate restoration','65% local / 35% global-tile in ROI; restored original dimensions')
+        return restored
     def flexray(self,im):
         import onnxruntime as ort,cv2
         spec=self.spec['flexray'];path=self.root/spec['local_relative_path']
@@ -116,39 +129,65 @@ class Engine:
     @torch.inference_mode()
     def analyze(self,im,region,second=None,segmentation=False,anatomy=False,pediatric=False,confirmed_positive=False):
         if region not in ['wrist','forearm','elbow']:raise ValueError('Choose wrist, forearm, or elbow explicitly.')
+        started=perf_counter();trace=[]
+        def step(name,status,detail):
+            nonlocal started
+            now=perf_counter()
+            trace.append({'stage':name,'status':status,'detail':detail,'elapsed_ms':round((now-started)*1000,2)})
+            started=now
         im=valid_image(im);second=valid_image(second) if second is not None else None
-        result={'region':region,'notice':NOTICE,'clinical_release':False,'image_size':list(im.size),'device':str(self.device),'findings':{},'warnings':[],'boxes':[]}
+        step('Input validation','completed',f'{im.width} × {im.height} px grayscale; {region}')
+        result={'region':region,'notice':NOTICE,'clinical_release':False,'image_size':list(im.size),'device':str(self.device),'findings':{},'warnings':[],'boxes':[],'pipeline':trace,'detector_status':'not_applicable','classification_status':'not_applicable'}
         with self.lock:
             # Avoid keeping every architecture loaded on a 4GB GPU across requests.
             self.clear()
             try:
-                x,geom=transform(im,512);x=x[None].to(self.device)
+                x,geom=transform(im,512)
+                result['preprocessed']=(torch.clamp(x[0]*.229+.485,0,1)*255).round().to(torch.uint8).numpy()
+                result['preprocessing']={'input_size':[512,512],'geometry':list(geom),'method':'aspect-preserving grayscale letterbox; ImageNet channel normalization'}
+                x=x[None].to(self.device)
+                step('Regional preprocessing','completed','512 × 512 letterbox and ImageNet normalization')
                 if region=='wrist':
                     if not pediatric:
+                        result['detector_status']='skipped_scope';result['classification_status']='skipped_scope'
+                        step('Wrist classification and detection','skipped','Pediatric research case not confirmed')
                         result['warnings'].append('Wrist model evaluated on pediatric cases only; select pediatric research case to enable.')
                     else:
                         o=self.load('wrist_joint')(x);prob=float(o['cls'][0].sigmoid().cpu());t=self.spec['models']['wrist_joint']['metadata']['classification_threshold']
                         result['findings']['fracture_classification']={'score':prob,'threshold':t,'model_positive':prob>=t,'scope':'pediatric wrist holdout'}
                         result['boxes']=self.proposals(o,geom)
+                        result['detector_status']='executed';result['classification_status']='executed'
+                        step('Wrist classification and detection','completed',f'Joint model; {len(result["boxes"])} display candidates')
                 elif region=='elbow':
                     prob=float(self.load('elbow_binary')(x)[0].sigmoid().cpu())
                     result['findings']['fracture_classification']={'score':prob,'threshold':.5,'model_positive':prob>=.5,'scope':'elbow development only'}
                     result['boxes']=self.proposals(self.load('elbow_detector')(x),geom)
+                    result['detector_status']='executed';result['classification_status']='executed'
+                    step('Elbow classification and detection','completed','Development models; 0.5 box threshold')
                 else:
                     prob=float(self.load('radius_ulna_binary')(x)[0].sigmoid().cpu())
                     result['findings']['fracture_classification']={'score':prob,'threshold':.5,'model_positive':prob>=.5,'scope':'radius/ulna development only; no validated full-forearm coverage'}
+                    result['classification_status']='executed'
+                    step('Forearm classification','completed','Radius/ulna development classifier; no qualified detector')
                     if second is not None and confirmed_positive:
                         a,_=transform(im,384);b,_=transform(second,384)
                         probs=self.load('forearm_subtype')(torch.stack([a,b])[None].to(self.device)).softmax(-1)[0].cpu().tolist()
                         names=['proximal','midshaft','distal']
                         result['findings']['fracture_subtype']={'class':names[int(np.argmax(probs))],'scores':dict(zip(names,probs)),'scope':'confirmed-positive ordered paired views; development only'}
-                    else:result['warnings'].append('Subtype requires the original ordered two-view protocol and a manually confirmed fracture. No forearm localization detector is qualified.')
+                        step('Forearm paired subtype','completed','Confirmed-positive ordered views; development only')
+                    else:
+                        step('Forearm paired subtype','skipped','Requires two ordered views and manually confirmed fracture')
+                        result['warnings'].append('Subtype requires the original ordered two-view protocol and a manually confirmed fracture. No forearm localization detector is qualified.')
                 result['warnings'].append('Displayed detection candidates use object score >=0.5. Review location and boundaries manually.')
                 if segmentation:
-                    p=self.segment(im);result['mask']=(p>=.5).astype(np.uint8)
+                    p=self.segment(im,trace=trace);started=perf_counter();result['mask']=(p>=.5).astype(np.uint8)
+                    step('Mask threshold','completed',f'Probability ≥ 0.5; {int(result["mask"].sum())} foreground pixels')
                     result['findings']['segmentation']={'model':'V4','threshold':.5,'scope':'experimental mixed-anatomy model; comparative Dice 41.44%; positive-only evaluation','foreground_pixels':int(result['mask'].sum())}
+                else:step('V4 fracture segmentation','skipped','Not requested')
                 if anatomy:
                     result['anatomy_masks']=self.flexray(im)
                     result['warnings'].append('FleXray labels represent anatomical bones, not fracture masks; accuracy is unverified for measurements.')
+                    step('FleXray anatomy','completed','Experimental anatomical labels')
+                else:step('FleXray anatomy','skipped','Not requested')
                 return result
             finally:self.clear()

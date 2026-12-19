@@ -19,6 +19,7 @@ def read_image(blob,name=''):
 def png(im):
     b=io.BytesIO();im.save(b,format='PNG');return base64.b64encode(b.getvalue()).decode('ascii')
 def serialize(result):
+    if 'preprocessed' in result:result['preprocessed_png']=png(Image.fromarray(result.pop('preprocessed')))
     if 'mask' in result:result['mask_png']=png(Image.fromarray(result.pop('mask')*255))
     if 'anatomy_masks' in result:
         result['anatomy_pngs']={k:png(Image.fromarray(v*255)) for k,v in result.pop('anatomy_masks').items()}
@@ -28,12 +29,24 @@ def analyze_request(engine,data):
         item=data[field]
         if not isinstance(item,dict):raise ValueError('Invalid image field.')
         return read_image(base64.b64decode(item['base64'],validate=True),str(item.get('name','')))
-    for field in ['segmentation','anatomy','pediatric','confirmed_positive']:
+    for field in ['segmentation','anatomy','pediatric','confirmed_positive','split_composite']:
         if field in data and type(data[field]) is not bool:raise ValueError('Invalid option '+field)
     im=decode('image');second=decode('second') if data.get('second') else None
-    result=engine.analyze(im,data['region'],second,**{k:data.get(k,False) for k in ['segmentation','anatomy','pediatric','confirmed_positive']})
-    result=serialize(result)
-    result['preview_png']=png(im)
+    split=data.get('split_composite',False)
+    if split:
+        if second is not None:raise ValueError('Use separate files or a confirmed composite, not both.')
+        if im.width<64:raise ValueError('Each split view must be at least 32 pixels wide.')
+        midpoint=im.width//2
+        second=im.crop((midpoint,0,im.width,im.height));im=im.crop((0,0,midpoint,im.height))
+    opts={k:data.get(k,False) for k in ['segmentation','anatomy','pediatric','confirmed_positive']}
+    def review(view,paired,options):
+        result=serialize(engine.analyze(view,data['region'],paired,**options));result['preview_png']=png(view);return result
+    result=review(im,second,opts)
+    result['view_label']='Left half' if split else 'Primary view'
+    result['source_layout']='explicit_equal_halves' if split else ('separate_files' if second is not None else 'single_view')
+    if second is not None:
+        secondary=review(second,None,{**opts,'confirmed_positive':False})
+        secondary['view_label']='Right half' if split else 'Second view';result['second_result']=secondary
     return result
 def serve(engine,port):
     class Handler(BaseHTTPRequestHandler):
