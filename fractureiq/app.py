@@ -10,6 +10,28 @@ from .inference import Engine,ROOT,NOTICE,valid_image
 from .data import dicom_image
 MAX_BODY=36*1024*1024
 Image.MAX_IMAGE_PIXELS=20_000_000
+
+
+def demo_content(path, directory):
+    manifest = directory/'library.json'
+    if path == '/demo-cases':
+        return (manifest.read_bytes() if manifest.is_file() else b'[]'), 'application/json; charset=utf-8'
+    prefix = '/demo-cases/assets/'
+    if not path.startswith(prefix) or not manifest.is_file():
+        return None
+    name = path.removeprefix(prefix)
+    formats = {'.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png'}
+    file = directory/name
+    if not name or Path(name).name != name or file.suffix.lower() not in formats:
+        return None
+    library = json.loads(manifest.read_text(encoding='utf-8'))
+    assets = {value for case in library for view in case['views']
+              for key in ('image','reference_mask','thumbnail') if (value := view.get(key))}
+    if name not in assets or file.resolve().parent != directory.resolve() or not file.is_file():
+        return None
+    return file.read_bytes(), formats[file.suffix.lower()]
+
+
 def read_source_image(blob, name=''):
     if len(blob)>12*1024*1024:raise ValueError('Maximum image file size is 12 MiB.')
     stream=io.BytesIO(blob)
@@ -108,6 +130,14 @@ def serve(engine,port):
             if not self.allowed():return self.json(403,{'error':'Local access only'})
             path=urlsplit(self.path).path
             if path=='/health':return self.json(200,{'status':'ready','device':str(engine.device),'clinical_release':False,'models':len(engine.spec['models'])})
+            if path == '/demo-cases' or path.startswith('/demo-cases/'):
+                try:
+                    asset = demo_content(path, ROOT/'app'/'demo_cases')
+                except (OSError, ValueError, KeyError, TypeError):
+                    return self.json(500, {'error':'The local demo library could not be read.'})
+                if asset is None:
+                    return self.json(404, {'error':'Demo asset not found.'})
+                return self.send(200, *asset)
             static={'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','text/javascript; charset=utf-8'),'/styles.css':('styles.css','text/css; charset=utf-8'),'/favicon.png':('favicon.png','image/png')}
             if path not in static:return self.json(404,{'error':'Not found'})
             file,typ=static[path];self.send(200,(ROOT/'app'/file).read_bytes(),typ)

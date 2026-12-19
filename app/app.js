@@ -6,13 +6,16 @@ const stage = $('stage');
 const imageCanvas = $('imageCanvas');
 const maskCanvas = $('maskCanvas');
 const boxCanvas = $('boxCanvas');
+const referenceCanvas = $('referenceCanvas');
+const referenceContext = referenceCanvas.getContext('2d', { willReadFrequently: true });
 const imageContext = imageCanvas.getContext('2d');
 const maskContext = maskCanvas.getContext('2d', { willReadFrequently: true });
 const boxContext = boxCanvas.getContext('2d');
 const modelInput = $('modelInput');
 const mobile = matchMedia('(max-width: 620px)');
-const layerIds = { overlay: 'overlayLayer', original: 'originalLayer', mask: 'maskLayer', input: 'inputLayer' };
-const titles = { case: 'Radiograph workbench', overview: 'Overview', workflow: 'Execution trace', evidence: 'Model evidence' };
+const layerIds = { overlay: 'overlayLayer', original: 'originalLayer', mask: 'maskLayer', input: 'inputLayer', reference: 'referenceLayer' };
+const titles = { case: 'Radiograph workbench', overview: 'Overview', workflow: 'Execution trace', evidence: 'Model evidence', demo: 'Demo cases' };
+const demoInputIds = new Set(['file', 'second', 'region', 'pediatric', 'confirmed', 'split']);
 let results = [];
 let active = 0;
 let layout = null;
@@ -28,6 +31,11 @@ let rendering = false;
 let gesture = null;
 let zoom = 1;
 let offset = { x: 0, y: 0 };
+let activeDemo = null;
+let demoFiles = [];
+let galleryLoaded = false;
+let galleryLoading = false;
+let demoLoading = false;
 
 function selected() {
     return results[active];
@@ -42,6 +50,7 @@ function navigate(key) {
     $('pageTitle').textContent = titles[key];
     $('pageTitle').focus({ preventScroll: true });
     window.scrollTo(0, 0);
+    if (key === 'demo') loadGallery();
 }
 
 for (const button of document.querySelectorAll('[data-page], [data-go]')) {
@@ -66,22 +75,124 @@ function pngUrl(encoded) {
     return 'data:image/png;base64,' + encoded;
 }
 
+function assetUrl(name) {
+    return '/demo-cases/assets/' + encodeURIComponent(name);
+}
+
+function syncSetupControls() {
+    for (const element of document.querySelectorAll('.setup-fields input, .setup-fields select')) {
+        element.disabled = busy || (!!activeDemo && demoInputIds.has(element.id));
+    }
+    $('demoSetup').hidden = !activeDemo;
+    $('demoSetupTitle').textContent = activeDemo ? activeDemo.id + ' · ' + activeDemo.title : '';
+    $('leaveDemo').disabled = busy;
+    for (const id of ['file','second','split']) $(id).closest('label').hidden = !!activeDemo;
+}
+
+async function loadGallery() {
+    if (galleryLoaded || galleryLoading) return;
+    galleryLoading = true;
+    $('demoStatus').textContent = 'Loading local cases…';
+    try {
+        const response = await fetch('/demo-cases');
+        if (!response.ok) throw new Error('The local demo library could not be loaded.');
+        const cases = await response.json();
+        const viewCount = cases.reduce((total, entry) => total + entry.views.length, 0);
+        $('demoStatus').textContent = cases.length ? cases.length + ' cases · ' + viewCount + ' radiographs' : 'No local cases are installed.';
+        for (const entry of cases) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'demo-card';
+            button.dataset.caseId = entry.id;
+            const thumbnail = document.createElement('img');
+            thumbnail.src = assetUrl(entry.views[0].thumbnail || entry.views[0].image);
+            thumbnail.alt = '';
+            thumbnail.loading = 'lazy';
+            const content = document.createElement('span');
+            const title = document.createElement('strong');
+            title.textContent = entry.title;
+            const source = document.createElement('small');
+            source.textContent = entry.id + ' · ' + entry.dataset + (entry.views.length > 1 ? ' · two views' : '');
+            content.append(title, source);
+            button.append(thumbnail, content);
+            button.onclick = () => startDemo(entry);
+            $('demoGrid').append(button);
+        }
+        galleryLoaded = true;
+    } catch (failure) {
+        $('demoStatus').textContent = failure.message;
+    } finally {
+        galleryLoading = false;
+    }
+}
+
+async function startDemo(entry) {
+    if (busy || demoLoading) return;
+    demoLoading = true;
+    $('demoStatus').textContent = 'Loading ' + entry.title + '…';
+    const buttons = [...$('demoGrid').querySelectorAll('button')];
+    for (const button of buttons) button.disabled = true;
+    try {
+        const files = await Promise.all(entry.views.map(async view => {
+            const response = await fetch(assetUrl(view.image));
+            if (!response.ok) throw new Error('A demo radiograph is missing.');
+            return new File([await response.blob()], view.image);
+        }));
+        activeDemo = entry;
+        demoFiles = files;
+        $('region').value = entry.region;
+        $('pediatric').checked = entry.pediatric_wrist === true;
+        $('confirmed').checked = Boolean(entry.paired_subtype) && files.length === 2;
+        $('split').checked = false;
+        $('seg').checked = true;
+        $('anatomy').checked = false;
+        $('intermediates').checked = true;
+        $('v4Overlay').checked = false;
+        updateOptions();
+        syncSetupControls();
+        navigate('case');
+        await runInference();
+        $('demoStatus').textContent = buttons.length + ' cases ready to run';
+    } catch (failure) {
+        $('demoStatus').textContent = failure.message;
+    } finally {
+        demoLoading = false;
+        for (const button of buttons) button.disabled = false;
+    }
+}
+
+$('leaveDemo').onclick = () => {
+    if (busy) return;
+    activeDemo = null;
+    demoFiles = [];
+    for (const id of ['file','second']) $(id).value = '';
+    $('pediatric').checked = false;
+    $('confirmed').checked = false;
+    $('v4Overlay').checked = true;
+    updateOptions();
+    syncSetupControls();
+    previewFile();
+};
+
 function updateControls() {
     const view = selected();
     const hasMask = imageReady && !!originalMask;
-    const edit = hasMask && (layer === 'overlay' || layer === 'mask') && !busy && !rendering;
+    const edit = hasMask && (layer === 'mask' || (layer === 'overlay' && $('v4Overlay').checked)) && !busy && !rendering;
     const canInspect = imageReady && !busy && !rendering;
     const canExport = !!view && canInspect && !gesture;
 
     $('maskLayer').disabled = !hasMask || !canInspect;
     $('inputLayer').disabled = !inputReady || !canInspect;
+    $('referenceLayer').hidden = !selected()?.reference;
+    $('referenceLayer').disabled = !selected()?.referenceReady || !canInspect;
+    $('v4OverlayControl').hidden = !hasMask;
     for (const [key, id] of Object.entries(layerIds)) {
         $(id).setAttribute('aria-pressed', String(key === layer));
     }
     $('brush').disabled = !edit;
     $('erase').disabled = !edit;
     $('radius').disabled = !edit;
-    $('opacity').disabled = !hasMask || layer !== 'overlay' || !canInspect;
+    $('opacity').disabled = !hasMask || layer !== 'overlay' || !$('v4Overlay').checked || !canInspect;
     $('undo').disabled = !edit || !view?.history.length || !!gesture;
     $('reset').disabled = !edit || !view?.reviewed || !!gesture;
     $('boxes').disabled = view?.data.detector_status !== 'executed' || layer !== 'overlay' || !canInspect;
@@ -128,13 +239,16 @@ function applyLayer(next) {
     const input = next === 'input';
     layer = next;
     imageCanvas.hidden = input || next === 'mask';
-    maskCanvas.hidden = next !== 'overlay' && next !== 'mask';
+    maskCanvas.hidden = next !== 'mask' && (next !== 'overlay' || !$('v4Overlay').checked);
     boxCanvas.hidden = next !== 'overlay' || !boxesVisible;
+    referenceCanvas.hidden = next !== 'reference';
     modelInput.hidden = !input;
     maskCanvas.style.opacity = next === 'mask' ? '1' : String(Number($('opacity').value) / 100);
     fitStage();
     updateControls();
 }
+
+$('v4Overlay').onchange = () => applyLayer(layer);
 
 for (const [key, id] of Object.entries(layerIds)) {
     $(id).onclick = () => {
@@ -174,7 +288,7 @@ viewport.addEventListener('wheel', event => {
 new ResizeObserver(() => { if (viewport.clientWidth > 20) fitStage(); }).observe(viewport);
 
 function drawImage(image) {
-    for (const canvas of [imageCanvas, maskCanvas, boxCanvas]) {
+    for (const canvas of [imageCanvas, maskCanvas, boxCanvas, referenceCanvas]) {
         canvas.width = image.naturalWidth;
         canvas.height = image.naturalHeight;
     }
@@ -186,6 +300,39 @@ function drawImage(image) {
     resetViewport();
 }
 
+async function renderReference(view, version) {
+    const reference = view.reference;
+    if (!reference) return;
+    try {
+        if (reference.reference_mask) {
+            const mask = await loadImage(assetUrl(reference.reference_mask));
+            if (version !== revision) return;
+            if (mask.naturalWidth !== imageCanvas.width || mask.naturalHeight !== imageCanvas.height) {
+                throw new Error('Publisher mask dimensions differ from the radiograph.');
+            }
+            referenceContext.drawImage(mask, 0, 0);
+            // Source masks are opaque grayscale. Apply mask intensity as overlay alpha.
+            const pixels = referenceContext.getImageData(0, 0, referenceCanvas.width, referenceCanvas.height);
+            for (let p = 0; p < pixels.data.length; p += 4) {
+                const foreground = pixels.data[p] > 127;
+                pixels.data[p] = 100;
+                pixels.data[p + 1] = 219;
+                pixels.data[p + 2] = 253;
+                pixels.data[p + 3] = foreground ? 135 : 0;
+            }
+            referenceContext.putImageData(pixels, 0, 0);
+        }
+        const {width, height} = referenceCanvas;
+        referenceContext.strokeStyle = '#64dbfd';
+        referenceContext.lineWidth = Math.max(2, width / 270);
+        for (const [a,b,c,d] of reference.boxes || []) {
+            referenceContext.strokeRect(a*width, b*height, (c-a)*width, (d-b)*height);
+        }
+        view.referenceReady = reference.reference_mask !== null || reference.boxes !== null;
+    } catch (failure) {
+        view.referenceError = failure.message;
+    }
+}
 function drawBoxes(boxes) {
     const { width, height } = boxCanvas;
     boxContext.strokeStyle = '#79f4de';
@@ -227,7 +374,7 @@ function displayEmpty(message) {
     inputReady = false;
     modelInput.removeAttribute('src');
     originalMask = null;
-    for (const canvas of [imageCanvas, maskCanvas, boxCanvas]) {
+    for (const canvas of [imageCanvas, maskCanvas, boxCanvas, referenceCanvas]) {
         canvas.width = 1;
         canvas.height = 1;
     }
@@ -245,6 +392,8 @@ function clearResults() {
     $('viewTabs').hidden = true;
     $('traceViewTabs').hidden = true;
     $('findings').replaceChildren();
+    $('experimentalPanel').hidden = true;
+    $('referencePanel').hidden = true;
     $('warnings').replaceChildren();
     $('warningsPanel').hidden = true;
     $('editStatus').textContent = '';
@@ -258,7 +407,7 @@ function clearResults() {
 async function previewFile() {
     error();
     const version = clearResults();
-    const file = $('file').files[0];
+    const file = demoFiles[0] || $('file').files[0];
     if (!file) return;
     if (file.size > 12 * 1024 * 1024) {
         error('Each image must be 12 MiB or smaller.');
@@ -299,7 +448,7 @@ for (const id of ['file', 'second', 'region', 'pediatric', 'confirmed', 'split',
     };
 }
 
-function item(label, value, detail) {
+function item(label, value, detail, target = 'findings') {
     const row = document.createElement('div');
     row.className = 'finding';
     for (const [tag, text, className] of [['span', label, 'hint'], ['strong', value, ''], ['span', detail, 'hint']]) {
@@ -308,7 +457,7 @@ function item(label, value, detail) {
         element.className = className;
         row.append(element);
     }
-    $('findings').append(row);
+    $(target).append(row);
 }
 
 function showFindings(data) {
@@ -318,7 +467,11 @@ function showFindings(data) {
     if (classification) {
         const threshold = classification.threshold.toFixed(3);
         const status = classification.model_positive ? 'At or above' : 'Below';
-        item('Fracture model score', (100 * classification.score).toFixed(1) + '%', status + ' threshold ' + threshold + ' · ' + classification.scope);
+        const score = classification.score;
+        const rounded = (100 * score).toFixed(1);
+        const displayScore = rounded === '100.0' && score < 1 ? '>99.9%' :
+            rounded === '0.0' && score > 0 ? '<0.1%' : rounded + '%';
+        item('Fracture model score', displayScore, status + ' threshold ' + threshold + ' · ' + classification.scope);
     } else {
         item('Classification', 'Skipped', 'Pediatric wrist eligibility was unconfirmed.');
     }
@@ -329,8 +482,17 @@ function showFindings(data) {
     } else {
         item('Detection', 'Skipped', data.detector_status === 'skipped_scope' ? 'Pediatric wrist eligibility was unconfirmed.' : 'No qualified forearm detector.');
     }
-    if (data.mask_png) item('V4 mask', data.findings.segmentation.foreground_pixels + ' px', 'Experimental output at threshold 0.5.');
-    if (data.anatomy_pngs) item('FleXray', Object.keys(data.anatomy_pngs).length + ' labels', 'Bone masks are available in the case export.');
+    $('experimentalFindings').replaceChildren();
+    $('experimentalPanel').hidden = !data.mask_png && !data.anatomy_pngs;
+    if (data.mask_png) item('V4 mask', data.findings.segmentation.foreground_pixels + ' px', 'Output at threshold 0.5.', 'experimentalFindings');
+    if (data.anatomy_pngs) item('FleXray', Object.keys(data.anatomy_pngs).length + ' labels', 'Bone masks are available in the case export.', 'experimentalFindings');
+    const view = selected();
+    $('referencePanel').hidden = !view.reference;
+    if (view.reference) {
+        $('referenceLabel').textContent = view.reference.label;
+        const paired = activeDemo.paired_subtype ? ' Paired reference: ' + activeDemo.paired_subtype + '.' : '';
+        $('referenceDetail').textContent = activeDemo.dataset + ' · ' + activeDemo.age_note + '. ' + activeDemo.source_note + paired + (view.referenceError ? ' ' + view.referenceError : '');
+    }
     const notes = [...data.warnings];
     if (layout === 'explicit_equal_halves') notes.unshift('Verify that each midpoint crop contains a complete view.');
     for (const text of notes) {
@@ -407,6 +569,8 @@ async function showView(index) {
     syncTabs();
     rendering = true;
     $('findings').replaceChildren();
+    $('experimentalPanel').hidden = true;
+    $('referencePanel').hidden = true;
     $('warningsPanel').hidden = true;
     $('trace').replaceChildren();
     setTracePreview();
@@ -420,12 +584,14 @@ async function showView(index) {
         drawImage(image);
         if (mask) drawMask(mask, view);
         drawBoxes(view.data.boxes);
+        await renderReference(view, version);
+        if (version !== revision) return;
         inputReady = !!view.data.preprocessed_png;
         if (inputReady) modelInput.src = pngUrl(view.data.preprocessed_png);
         applyLayer('overlay');
         showFindings(view.data);
         showTrace(view.data);
-        $('editStatus').textContent = view.reviewed ? 'Manual mask edits are stored for this view.' : mask ? 'Select Draw or Erase to review the mask.' : '';
+        $('editStatus').textContent = view.reviewed ? 'Manual mask edits are stored for this view.' : mask ? 'Use Mask only or turn on the experimental overlay to review V4.' : '';
     } catch (failure) {
         if (version === revision) {
             displayEmpty('This view could not be displayed.');
@@ -451,9 +617,8 @@ async function fileData(file) {
     });
 }
 
-$('run').onclick = async () => {
-    const primary = $('file').files[0];
-    const second = $('second').files[0];
+async function runInference() {
+    const [primary, second] = activeDemo ? demoFiles : [$('file').files[0], $('second').files[0]];
     if (!primary) {
         $('caseSetup').open = true;
         error('Select a primary radiograph.');
@@ -472,7 +637,7 @@ $('run').onclick = async () => {
     $('run').disabled = true;
     $('run').textContent = 'Running…';
     $('traceStatus').textContent = 'Inference is running. The measured trace will appear when it finishes.';
-    for (const control of document.querySelectorAll('.setup-fields input, .setup-fields select')) control.disabled = true;
+    syncSetupControls();
     try {
         const payload = {
             image: await fileData(primary), region: $('region').value, segmentation: $('seg').checked,
@@ -488,7 +653,10 @@ $('run').onclick = async () => {
         const secondary = data.second_result;
         delete data.second_result;
         layout = data.source_layout;
-        results = [data, ...(secondary ? [secondary] : [])].map(view => ({ data: view, reviewed: null, history: [] }));
+        results = [data, ...(secondary ? [secondary] : [])].map((view, index) => ({
+            data: activeDemo?.views[index] ? { ...view, view_label: activeDemo.views[index].view_title } : view,
+            reference: activeDemo?.views[index], reviewed: null, history: []
+        }));
         await showView(0);
         if (mobile.matches && imageReady) {
             $('caseSetup').open = false;
@@ -501,10 +669,11 @@ $('run').onclick = async () => {
         busy = false;
         $('run').disabled = false;
         $('run').textContent = 'Run inference';
-        for (const control of document.querySelectorAll('.setup-fields input, .setup-fields select')) control.disabled = false;
+        syncSetupControls();
         updateControls();
     }
-};
+}
+$('run').onclick = runInference;
 
 for (const [id, name] of [['pan', 'pan'], ['brush', 'draw'], ['erase', 'erase']]) {
     $(id).onclick = () => { if (!gesture) { tool = name; updateControls(); } };
@@ -543,7 +712,7 @@ function paint(event, previous) {
 viewport.onpointerdown = event => {
     if (!imageReady || busy || rendering || gesture || event.button !== 0) return;
     const pan = tool === 'pan' && zoom > 1;
-    if (!pan && !(originalMask && tool !== 'pan' && (layer === 'overlay' || layer === 'mask'))) return;
+    if (!pan && !(originalMask && tool !== 'pan' && (layer === 'mask' || (layer === 'overlay' && $('v4Overlay').checked)))) return;
     if (!pan) {
         const area = stage.getBoundingClientRect();
         if (event.clientX < area.left || event.clientX >= area.right || event.clientY < area.top || event.clientY >= area.bottom) return;
@@ -631,12 +800,16 @@ $('exportMask').onclick = () => {
 
 $('exportJson').onclick = () => {
     if (!results.length || gesture) return;
-    const views = results.map(({ data, reviewed }) => {
+    const views = results.map(({ data, reviewed, reference }) => {
         const { preview_png, preprocessed_png, pipeline, ...output } = data;
         output.pipeline = pipeline.map(({ preview_png: image, ...entry }) => entry);
         output.manual_review = {
             edited: !!reviewed, verified: false,
             mask_png: reviewed ? binaryMask(reviewed).split(',')[1] : data.mask_png || null
+        };
+        if (reference) output.publisher_reference = {
+            label: reference.label, boxes: reference.boxes, mask_available: !!reference.reference_mask,
+            source: activeDemo.dataset, source_url: activeDemo.source_url, paired_subtype: activeDemo.paired_subtype
         };
         return output;
     });

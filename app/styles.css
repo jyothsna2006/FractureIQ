@@ -39,6 +39,16 @@ h2, summary { font-size: 1.025rem; font-weight: 700; }
 .sidebar nav button { text-align: left; background: transparent; border-color: transparent; color: var(--muted); white-space: nowrap; }
 .sidebar nav button[aria-current="page"] { background: var(--selected); border-color: #34706e; color: var(--teal); }
 .sidebar-foot { margin-top: auto; font-size: .75rem; }
+.demo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+.demo-card { display:grid; grid-template-columns:70px minmax(0,1fr); align-items:center; text-align:left; gap:10px; background:var(--surface); padding:9px; }
+.demo-card img { width:70px; height:76px; object-fit:contain; border-radius:5px; background:var(--background); }
+.demo-card small { display:block; font-weight:400; }
+#demoSetup { margin-top:10px; }
+#demoSetup button { margin-top:6px; }
+.separate-output { margin-top:12px; border-top:1px solid var(--border); padding-top:9px; }
+.separate-output h3 { margin:0 0 4px; font-size:.88rem; }
+#referenceLabel { font-weight:600; }
+#v4OverlayControl { margin:4px 0; }
 main { padding: clamp(12px, 2vw, 30px); width: min(100%, 1720px); margin: 0 auto; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-bottom: 13px; }
 .status { color: #a9efe3; border: 1px solid #2e5757; border-radius: 7px; background: #142e31; padding: 4px 8px; white-space: nowrap; font: .76rem/1.4 'Consolas', monospace; }
@@ -129,7 +139,7 @@ dd { margin: 0; color: var(--muted); }
     .brand img { width: 27px; height: 27px; }
     .brand small { display: none; }
     .sidebar { gap: 4px; }
-    .sidebar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+    .sidebar nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
     .sidebar nav button { padding: 5px 3px; min-height: 36px; font-size: .74rem; white-space: normal; text-align: center; }
     .case-grid, .evidence, .trace-grid { grid-template-columns: minmax(0, 1fr); }
     .panel { padding: 10px; }

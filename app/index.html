@@ -18,6 +18,7 @@
             <nav aria-label="Workspace">
                 <button type="button" data-page="overview">Overview</button>
                 <button type="button" data-page="case" aria-current="page">Workbench</button>
+                <button type="button" data-page="demo">Demo cases</button>
                 <button type="button" data-page="workflow">Execution trace</button>
                 <button type="button" data-page="evidence">Model evidence</button>
             </nav>
@@ -33,6 +34,10 @@
             <section id="page-case" class="case-grid">
                 <details id="caseSetup" class="panel controls" open>
                     <summary>Case setup</summary>
+                    <div id="demoSetup" hidden>
+                        <p id="demoSetupTitle"></p>
+                        <button id="leaveDemo" type="button">Use my own images</button>
+                    </div>
                     <div class="setup-fields">
                         <label>Region
                             <select id="region">
@@ -79,6 +84,7 @@
                             <button id="originalLayer" type="button">Original</button>
                             <button id="maskLayer" type="button" disabled>Mask only</button>
                             <button id="inputLayer" type="button" disabled>Model input</button>
+                            <button id="referenceLayer" type="button" hidden disabled>Reference</button>
                         </div>
                         <div class="button-row" role="group" aria-label="Viewport tools">
                             <button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button>
@@ -94,6 +100,7 @@
                             <canvas id="imageCanvas" aria-label="Original radiograph"></canvas>
                             <canvas id="maskCanvas" aria-label="Fracture mask overlay"></canvas>
                             <canvas id="boxCanvas" aria-hidden="true"></canvas>
+                            <canvas id="referenceCanvas" aria-label="Publisher reference annotation" hidden></canvas>
                             <img id="modelInput" alt="Regional model input before normalization" hidden>
                         </div>
                     </div>
@@ -110,11 +117,21 @@
                             <label>Opacity <input id="opacity" type="range" min="0" max="100" value="60" disabled></label>
                         </div>
                     </div>
+                    <label id="v4OverlayControl" class="check hint" hidden><input id="v4Overlay" type="checkbox" checked> Show experimental V4 overlay</label>
                     <p id="editStatus" class="hint" role="status"></p>
                 </section>
                 <section class="panel findings" aria-labelledby="findingsTitle">
                     <h2 id="findingsTitle">Model findings</h2>
                     <div id="findings"><p class="hint">Run inference to see model outputs.</p></div>
+                    <div id="experimentalPanel" class="separate-output" hidden>
+                        <h3>Experimental segmentation</h3>
+                        <div id="experimentalFindings"></div>
+                    </div>
+                    <div id="referencePanel" class="separate-output" hidden>
+                        <h3>Publisher reference</h3>
+                        <p id="referenceLabel"></p>
+                        <p id="referenceDetail" class="hint"></p>
+                    </div>
                     <details id="warningsPanel" hidden>
                         <summary>Review notes</summary>
                         <ul id="warnings"></ul>
@@ -125,6 +142,15 @@
                         <button type="button" data-go="workflow">View execution trace →</button>
                     </div>
                 </section>
+            </section>
+
+            <section id="page-demo" class="information" hidden>
+                <section class="panel">
+                    <h2>Review cases</h2>
+                    <p>Every selection runs the local frozen models. Publisher references are separate from predictions. These selected examples illustrate behavior on individual cases.</p>
+                </section>
+                <p id="demoStatus" class="hint" role="status"></p>
+                <div id="demoGrid" class="demo-grid"></div>
             </section>
 
             <section id="page-overview" class="information" hidden>
