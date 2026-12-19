@@ -1,0 +1,16 @@
+FIT_GPU 16
+FIT_GPU 32
+FIT_GPU 48
+FIT_GPU 64
+FIT_GPU 80
+Traceback (most recent call last):
+  File "<study-workspace>\work\model-reliability-research\run_study.py", line 486, in <module>
+    main()
+    ~~~~^^
+  File "<study-workspace>\work\model-reliability-research\run_study.py", line 426, in main
+    row = dict(case=f'V4-{i+1:03d}',positive=positive,hand_only=hand_only(name),
+                                                                ~~~~~~~~~^^^^^^
+  File "<study-workspace>\work\model-reliability-research\run_study.py", line 320, in hand_only
+    row = meta[name]
+          ~~~~^^^^^^
+KeyError: 'roi_floor_0.75'

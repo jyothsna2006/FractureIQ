@@ -1,0 +1,27 @@
+{
+  "base_commit": "54d017f",
+  "scope": "Exploratory FracAtlas development study. No independent evaluation or change to production.",
+  "gpu": "RTX 2050, float32 frozen deployment weights, one image at a time, tiles and ROI crops in microbatches of two",
+  "evaluation_inputs": "The existing 37 annotated development positives and 48 verified hand-flagged development negatives. No publisher test, protected local or reserve image pixels.",
+  "fit_inputs": "First 48 hand-only positives in fixed order from the archived 276 training identifiers with released cohort masks, and first 48 verified negative_train rows ordered by split_index. Exclude exact or dHash <=3 train/development image matches, including inverted/mirrored checks where indicated by code. Affected fit images are removed on identity evidence alone.",
+  "partitions": "Development split by fixed case order and three positive strata: hand-only, small by the bottom quartile of native reference target area on the common grid, and remaining anatomy. Calibration and review subsets use alternating positions within strata. Both came from previously used development data. Fit is separate. Review is read after selection in the program.",
+  "stages": ["global", "tiled", "global_tile", "roi_only", "fused"],
+  "candidates": {
+    "mask_thresholds": [0.55, 0.60, 0.65, 0.70],
+    "rejection_top64_score_thresholds": [0.55, 0.65, 0.75, 0.85],
+    "roi_detector_score_thresholds": [0.25, 0.50, 0.75],
+    "classification_gate_thresholds": [0.20, 0.35, 0.50],
+    "classification_guidance": "Fit separate image classifier on frozen global encoder pooled features. Compare hard gate and a protected variant keeping high score masks when top64 mean is at least 0.80. Classifier is a same-domain experimental score, with no clinical interpretation.",
+    "negative_aware_training": "Small L2 logistic pixel head on frozen probability maps, ROI support and grayscale. Compare positive-image-only and matched negative-aware heads, same positive fit data and foreground class weight. Threshold 0.5 on learned scores. Heads do not replace backbone weights."
+  },
+  "metrics": {
+    "positive": "Macro Dice, IoU, pixel precision/recall, zero-annotation-overlap rate. Lesions matched one-to-one to 8-connected predicted components at IoU >= 0.10 and 0.25. Report the small-mask subset separately.",
+    "negative": "Any predicted foreground rate; fraction at or above 0.1% of valid pixels; mean fraction of valid foreground pixels."
+  },
+  "selection": {
+    "calibration_gate": "At least 10 percentage points lower negative area-event rate, no more zero-overlap cases or missed lesions at IoU 0.10, and maximum 0.02 absolute decline in Dice and in pixel recall. Choose passing candidate per family by negative area-event rate, descending lesion sensitivity, then descending Dice. Leave family unqualified if nothing passes.",
+    "review_gate": "Repeat the same requirements on the disjoint previously used review slice, and reject any newly missed baseline-detected lesion at IoU 0.10. All table rows are reported regardless of success.",
+    "production_gate": "Require review gate, independently sourced patient-disjoint validation with a preregistered analysis and sensitivity noninferiority bound and explicit subtle-fracture cohort, then full application regression. This development experiment alone cannot authorize production changes."
+  },
+  "authorization": "Only the new report directory may contain experimental outputs. Frozen deployment assets, thresholds and old receipts are read-only."
+}

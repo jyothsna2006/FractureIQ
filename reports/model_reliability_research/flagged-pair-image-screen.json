@@ -1,0 +1,26 @@
+{
+  "aliases": [
+    "V4-003",
+    "V4-067"
+  ],
+  "raw_dimensions": [
+    [
+      373,
+      454
+    ],
+    [
+      373,
+      454
+    ]
+  ],
+  "same_decoded_content": false,
+  "normalized_thumbnail_correlations": {
+    "stored": 0.826205094959029,
+    "mirror": 0.6075415824619459,
+    "flip": 0.13207925983067947,
+    "rotate180": 0.06533853486039812,
+    "rotate90": 0.005445558127896627,
+    "rotate270": 0.0019221167777769901
+  },
+  "scope": "Image-similarity triage only. Patient identity and duplicate status remain unresolved. Both flagged cases excluded in a separate sensitivity analysis."
+}

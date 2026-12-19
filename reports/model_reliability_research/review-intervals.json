@@ -1,0 +1,700 @@
+{
+  "method": "paired image-level percentile bootstrap, resampled separately within positive and negative review cases",
+  "replicates": 10000,
+  "seed": 20261219,
+  "review_positive_n": 18,
+  "review_negative_n": 24,
+  "limitation": "Previously used development data with unverified patient separation. Intervals are descriptive and unadjusted for multiple comparisons.",
+  "deltas_from_frozen_v4": {
+    "global_map": {
+      "dice": {
+        "delta": -0.10510541861758105,
+        "percentile95": [
+          -0.24428435794916264,
+          0.0129925857797811
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.2688593176382394,
+        "percentile95": [
+          -0.4059818582023765,
+          -0.14979348932964773
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.25,
+        "percentile95": [
+          -0.4166666666666667,
+          -0.08333333333333333
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.2,
+        "percentile95": [
+          -0.4,
+          -0.047619047619047616
+        ]
+      }
+    },
+    "tiled": {
+      "dice": {
+        "delta": -0.12371519190904484,
+        "percentile95": [
+          -0.2199233268933185,
+          -0.025964683840229926
+        ]
+      },
+      "pixel_recall": {
+        "delta": 0.0596942875611778,
+        "percentile95": [
+          -0.035557563618757976,
+          0.1653250030734996
+        ]
+      },
+      "negative_area_event": {
+        "delta": 0.041666666666666664,
+        "percentile95": [
+          0.0,
+          0.125
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "global_tile": {
+      "dice": {
+        "delta": -0.06874824549687032,
+        "percentile95": [
+          -0.20001660895493686,
+          0.03961151157487416
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.1882766073204441,
+        "percentile95": [
+          -0.315524298473469,
+          -0.08187660776397855
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.16666666666666666,
+        "percentile95": [
+          -0.3333333333333333,
+          -0.041666666666666664
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.1,
+        "percentile95": [
+          -0.2631578947368421,
+          0.0
+        ]
+      }
+    },
+    "roi_only": {
+      "dice": {
+        "delta": -0.08236158876383858,
+        "percentile95": [
+          -0.16914050315249643,
+          -0.021300213936974496
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.07586598614737966,
+        "percentile95": [
+          -0.2032449166370335,
+          0.017384997319985166
+        ]
+      },
+      "negative_area_event": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.05,
+        "percentile95": [
+          -0.20833333333333334,
+          0.1111111111111111
+        ]
+      }
+    },
+    "threshold_0.55": {
+      "dice": {
+        "delta": -0.0009505862330401167,
+        "percentile95": [
+          -0.026253793962436333,
+          0.01607528949755551
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.043810005475680126,
+        "percentile95": [
+          -0.09067492707452246,
+          -0.01669082970442608
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.08333333333333333,
+        "percentile95": [
+          -0.20833333333333334,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "threshold_0.60": {
+      "dice": {
+        "delta": 0.004140902189250412,
+        "percentile95": [
+          -0.02872091048712735,
+          0.029358511606248944
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.06971757378699436,
+        "percentile95": [
+          -0.12547708847115283,
+          -0.03433107764099851
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.16666666666666666,
+        "percentile95": [
+          -0.3333333333333333,
+          -0.041666666666666664
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "threshold_0.65": {
+      "dice": {
+        "delta": 0.018204724499211306,
+        "percentile95": [
+          -0.02789257882336775,
+          0.06531368984187849
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.09985385997216056,
+        "percentile95": [
+          -0.16213496708853353,
+          -0.05611302638110812
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.20833333333333334,
+        "percentile95": [
+          -0.375,
+          -0.041666666666666664
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.05,
+        "percentile95": [
+          -0.16666666666666666,
+          0.0
+        ]
+      }
+    },
+    "threshold_0.70": {
+      "dice": {
+        "delta": 0.015530374372730705,
+        "percentile95": [
+          -0.03438711811998148,
+          0.06584886063744128
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.13137616285780215,
+        "percentile95": [
+          -0.19469502987611456,
+          -0.08142692627221762
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.3333333333333333,
+        "percentile95": [
+          -0.5416666666666666,
+          -0.16666666666666666
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.05,
+        "percentile95": [
+          -0.16666666666666666,
+          0.0
+        ]
+      }
+    },
+    "reject_top64_0.55": {
+      "dice": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "reject_top64_0.65": {
+      "dice": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.125,
+        "percentile95": [
+          -0.2916666666666667,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "reject_top64_0.75": {
+      "dice": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.16666666666666666,
+        "percentile95": [
+          -0.3333333333333333,
+          -0.041666666666666664
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "reject_top64_0.85": {
+      "dice": {
+        "delta": -0.0864203978872456,
+        "percentile95": [
+          -0.21650703010220415,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.0996078703275708,
+        "percentile95": [
+          -0.25045196347313387,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.3333333333333333,
+        "percentile95": [
+          -0.5416666666666666,
+          -0.16666666666666666
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.1,
+        "percentile95": [
+          -0.25027173913043455,
+          0.0
+        ]
+      }
+    },
+    "roi_floor_0.25": {
+      "dice": {
+        "delta": 0.030973050379612448,
+        "percentile95": [
+          0.006573778881582282,
+          0.06402111528749592
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.005934878445471666,
+        "percentile95": [
+          -0.017331150487930148,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "roi_floor_0.50": {
+      "dice": {
+        "delta": 0.04682216665625896,
+        "percentile95": [
+          0.014491338994846364,
+          0.08790881541491118
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.006837263881755409,
+        "percentile95": [
+          -0.018662436512012787,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "roi_floor_0.75": {
+      "dice": {
+        "delta": 0.04265425002336234,
+        "percentile95": [
+          0.007605872614436847,
+          0.08476548620316741
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.01632218993140023,
+        "percentile95": [
+          -0.03927545202345512,
+          -0.0009023854362837431
+        ]
+      },
+      "negative_area_event": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "class_gate_0.20": {
+      "dice": {
+        "delta": -0.10289650460081935,
+        "percentile95": [
+          -0.23207106604759764,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.14472668856777632,
+        "percentile95": [
+          -0.2959590356742987,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.3333333333333333,
+        "percentile95": [
+          -0.5416666666666666,
+          -0.16666666666666666
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.15,
+        "percentile95": [
+          -0.3333333333333333,
+          0.0
+        ]
+      }
+    },
+    "class_keep_strong_0.20": {
+      "dice": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.125,
+        "percentile95": [
+          -0.25,
+          0.0
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "class_gate_0.35": {
+      "dice": {
+        "delta": -0.12579402086186553,
+        "percentile95": [
+          -0.25174410812202636,
+          -0.026246719160104987
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.19336837525738818,
+        "percentile95": [
+          -0.3553892038397259,
+          -0.051236222817992255
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.4583333333333333,
+        "percentile95": [
+          -0.6666666666666666,
+          -0.25
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.2,
+        "percentile95": [
+          -0.4,
+          -0.047619047619047616
+        ]
+      }
+    },
+    "class_keep_strong_0.35": {
+      "dice": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.16666666666666666,
+        "percentile95": [
+          -0.3333333333333333,
+          -0.041666666666666664
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "class_gate_0.50": {
+      "dice": {
+        "delta": -0.2076711452703962,
+        "percentile95": [
+          -0.35949491744737705,
+          -0.07672808304650974
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.2973312164325056,
+        "percentile95": [
+          -0.48354473037378404,
+          -0.1265285159690051
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.625,
+        "percentile95": [
+          -0.7916666666666666,
+          -0.4166666666666667
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.3,
+        "percentile95": [
+          -0.5263157894736842,
+          -0.10526315789473684
+        ]
+      }
+    },
+    "class_keep_strong_0.50": {
+      "dice": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "pixel_recall": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.16666666666666666,
+        "percentile95": [
+          -0.3333333333333333,
+          -0.041666666666666664
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "fit_positive_only": {
+      "dice": {
+        "delta": -0.009700882482597996,
+        "percentile95": [
+          -0.07275823864043893,
+          0.0546045611401838
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.16228607609893797,
+        "percentile95": [
+          -0.24088171249953166,
+          -0.09183195534113434
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.25,
+        "percentile95": [
+          -0.4166666666666667,
+          -0.08333333333333333
+        ]
+      },
+      "lesion_10": {
+        "delta": 0.0,
+        "percentile95": [
+          -0.15789473684210525,
+          0.13636363636363635
+        ]
+      }
+    },
+    "fit_negative_aware": {
+      "dice": {
+        "delta": -0.10497456721864719,
+        "percentile95": [
+          -0.23517471297646192,
+          0.005984167056751498
+        ]
+      },
+      "pixel_recall": {
+        "delta": -0.30588019485829754,
+        "percentile95": [
+          -0.4356340208212386,
+          -0.18865684862122561
+        ]
+      },
+      "negative_area_event": {
+        "delta": -0.5416666666666666,
+        "percentile95": [
+          -0.75,
+          -0.3333333333333333
+        ]
+      },
+      "lesion_10": {
+        "delta": -0.2,
+        "percentile95": [
+          -0.4,
+          -0.047619047619047616
+        ]
+      }
+    }
+  }
+}
