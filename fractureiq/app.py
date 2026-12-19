@@ -130,6 +130,9 @@ def serve(engine,port):
             if not self.allowed():return self.json(403,{'error':'Local access only'})
             path=urlsplit(self.path).path
             if path=='/health':return self.json(200,{'status':'ready','device':str(engine.device),'clinical_release':False,'models':len(engine.spec['models'])})
+            geometry_scripts = {'/geometry.js': 'geometry.js', '/geometry-lab.js': 'app.js'}
+            if path in geometry_scripts:
+                return self.send(200, (ROOT/'phase2_demo'/'web'/geometry_scripts[path]).read_bytes(), 'text/javascript; charset=utf-8')
             if path == '/demo-cases' or path.startswith('/demo-cases/'):
                 try:
                     asset = demo_content(path, ROOT/'app'/'demo_cases')

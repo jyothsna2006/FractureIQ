@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),G=require('../web/geometry.js');
+const approx=(a,b,t=.01)=>assert.ok(Math.abs(a-b)<=t,`${a} ≉ ${b}`);
+test('parallel, perpendicular, reversed and 18 degree axes',()=>{approx(G.angle([[0,0],[0,100]],[[5,0],[5,100]]),0);approx(G.angle([[0,0],[0,100]],[[0,0],[100,0]]),90);approx(G.angle([[0,100],[0,0]],[[0,0],[Math.sin(Math.PI/10)*100,Math.cos(Math.PI/10)*100]]),18);});
+test('short and invalid axes rejected',()=>{assert.throws(()=>G.angle([[0,0],[0,0]],[[0,0],[100,0]]));assert.throws(()=>G.line([NaN,0],[0,100]));});
+test('ROI normalized, clipped and minimum size',()=>{assert.deepEqual(G.roi(100,100,[80,90],[-5,10]),{x0:0,y0:10,x1:80,y1:90});assert.throws(()=>G.roi(100,100,[1,1],[4,5]));});
+test('uniform raster no edge candidates',()=>{const a=G.edges(new Uint8Array(100*80).fill(80),100,80);assert.equal(a.kept,0);assert.equal(a.threshold,null);});
+test('step edge localized to boundary',()=>{const w=100,h=80,a=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=50;x<w;x++)a[y*w+x]=255;const e=G.edges(a,w,h);assert.equal(e.kept,156);for(let i=0;i<e.binary.length;i++)if(e.binary[i])assert.ok([49,50].includes(i%w));});
+test('mask outline excludes interior and includes borders',()=>{const b=new Uint8Array(100).fill(1),r=G.maskBoundary(b,10,10);assert.equal(r.kept,36);assert.equal(r.binary[55],0);});
+test('fixture PCA recovers known relative angle',()=>{const f=G.fixture();const a=G.fitAxis(f.binary,f.w,f.h,G.roi(f.w,f.h,[140,68],[220,235]));const b=G.fitAxis(f.binary,f.w,f.h,G.roi(f.w,f.h,[145,280],[295,495]));approx(G.angle(a.points,b.points),f.expected,2);console.log('Known fixture angle',f.expected,'PCA',G.angle(a.points,b.points));});
+test('isotropic and empty ROI refuse axis',()=>{const b=new Uint8Array(10000);const r=G.roi(100,100,[10,10],[90,90]);assert.throws(()=>G.fitAxis(b,100,100,r));b.fill(1);assert.throws(()=>G.fitAxis(b,100,100,r));});
+test('invalid image dimensions and percentile rejected',()=>{assert.throws(()=>G.edges(new Uint8Array(5),100,100));assert.throws(()=>G.edges(new Uint8Array(100),10,10,1));});

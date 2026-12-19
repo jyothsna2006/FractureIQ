@@ -14,7 +14,7 @@ const boxContext = boxCanvas.getContext('2d');
 const modelInput = $('modelInput');
 const mobile = matchMedia('(max-width: 620px)');
 const layerIds = { overlay: 'overlayLayer', original: 'originalLayer', mask: 'maskLayer', input: 'inputLayer', reference: 'referenceLayer' };
-const titles = { case: 'Radiograph workbench', overview: 'Overview', workflow: 'Execution trace', evidence: 'Model evidence', demo: 'Demo cases' };
+const titles = { case: 'Radiograph workbench', overview: 'Overview', workflow: 'Execution trace', evidence: 'Model evidence', demo: 'Demo cases', geometry: 'Geometry Lab' };
 const demoInputIds = new Set(['file', 'second', 'region', 'pediatric', 'confirmed', 'split']);
 let results = [];
 let active = 0;
@@ -198,6 +198,7 @@ function updateControls() {
     $('boxes').disabled = view?.data.detector_status !== 'executed' || layer !== 'overlay' || !canInspect;
     $('exportMask').disabled = !hasMask || !canExport;
     $('exportJson').disabled = !canExport;
+    $('openGeometry').disabled = !canExport;
     $('zoomOut').disabled = !canInspect || zoom === 1;
     $('zoomIn').disabled = !canInspect || zoom === 8;
     $('zoomFit').disabled = !canInspect || (zoom === 1 && offset.x === 0 && offset.y === 0);
@@ -383,6 +384,7 @@ function displayEmpty(message) {
 }
 
 function clearResults() {
+    window.dispatchEvent(new Event('fractureiq:geometry-clear'));
     revision += 1;
     rendering = false;
     results = [];
@@ -403,6 +405,23 @@ function clearResults() {
     displayEmpty('Choose a radiograph to preview it here.');
     return revision;
 }
+
+$('openGeometry').onclick = () => {
+    const view = selected()?.data;
+    if (!view?.preview_png || rendering || busy) return;
+    const label = activeDemo ? activeDemo.id + ' · ' + activeDemo.dataset + ' · ' + view.view_label : view.view_label;
+    window.dispatchEvent(new CustomEvent('fractureiq:geometry-open', {
+        detail: {
+            url: pngUrl(view.preview_png),
+            anatomy: view.anatomy_pngs || {},
+            source: {
+                type: 'workbench_view', label, view: view.view_label, region: view.region,
+                demo_case: activeDemo?.id || null, source_dataset: activeDemo?.dataset || null
+            }
+        }
+    }));
+    navigate('geometry');
+};
 
 async function previewFile() {
     error();

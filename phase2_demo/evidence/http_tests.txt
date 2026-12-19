@@ -1,0 +1,12 @@
+test_actual_http_contract_with_test_double (test_demo.DemoTests.test_actual_http_contract_with_test_double) ... fixture executed 2.94
+ok
+test_bool_guard (test_demo.DemoTests.test_bool_guard) ... ok
+test_default_scope (test_demo.DemoTests.test_default_scope) ... ok
+test_pair_and_split_guards (test_demo.DemoTests.test_pair_and_split_guards) ... ok
+test_pediatric_guard (test_demo.DemoTests.test_pediatric_guard) ... ok
+test_permission (test_demo.DemoTests.test_permission) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.748s
+
+OK
